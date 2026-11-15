@@ -6,7 +6,6 @@ set -euo pipefail
 ROOT="${SJIC_ROOT:-/opt/sjic}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MANIFEST="$HERE/manifest.json"
-COMPOSE="$ROOT/updater/docker-compose.yml"
 
 compose() {
   if command -v docker-compose >/dev/null 2>&1; then
@@ -25,6 +24,22 @@ json_get() {
 
 COMPONENT="$(json_get component)"
 VERSION="$(json_get version)"
+case "$COMPONENT" in
+  platform)
+    CURRENT_LINK="$ROOT/current"
+    RELEASES="$ROOT/releases"
+    COMPOSE="$ROOT/updater/docker-compose.yml"
+    ;;
+  edge)
+    CURRENT_LINK="$ROOT/edge/current"
+    RELEASES="$ROOT/edge/releases"
+    COMPOSE="$ROOT/edge/updater/docker-compose.yml"
+    ;;
+  *)
+    echo "无法识别的安装包类型" >&2
+    exit 1
+    ;;
+esac
 INCOMING="$ROOT/incoming"
 STATUS_FILE="$INCOMING/${COMPONENT}.status.json"
 DB="$ROOT/data/instance/app.db"
@@ -36,8 +51,8 @@ EDGE_UNIT=sjic-edge-upgrade
 BACKUP=""
 ROLLBACK_ON_ERROR=0
 PREV=""
-if [ -L "$ROOT/current" ]; then
-  PREV="$(readlink -f "$ROOT/current" || true)"
+if [ -L "$CURRENT_LINK" ]; then
+  PREV="$(readlink -f "$CURRENT_LINK" || true)"
 fi
 
 write_status() {
@@ -65,8 +80,9 @@ require_space() {
 }
 
 switch_release() {
-  local dest="$ROOT/releases/$VERSION"
-  local incoming="$ROOT/releases/.${VERSION}.incoming"
+  local dest="$RELEASES/$VERSION"
+  local incoming="$RELEASES/.${VERSION}.incoming"
+  mkdir -p "$RELEASES"
   rm -rf "$incoming"
   mkdir -p "$incoming"
   cp -a "$HERE"/. "$incoming"/
@@ -77,14 +93,14 @@ switch_release() {
   fi
   rm -rf "$dest"
   mv "$incoming" "$dest"
-  ln -sfn "$dest" "$ROOT/current"
+  ln -sfn "$dest" "$CURRENT_LINK"
 }
 
 # 保留当前版本、上一版和再往前一版。按目录名比较：/opt/sjic 本身可能是软链。
 prune_releases() {
   local current previous dir name
   local older=0
-  current="$(basename "$(readlink -f "$ROOT/current")")"
+  current="$(basename "$(readlink -f "$CURRENT_LINK")")"
   previous="$(basename "${PREV:-none}")"
   while IFS= read -r dir; do
     dir="${dir%/}"
@@ -96,7 +112,7 @@ prune_releases() {
     if [ "$older" -gt 1 ]; then
       rm -rf "$dir"
     fi
-  done < <(ls -1dt "$ROOT"/releases/*/ 2>/dev/null || true)
+  done < <(ls -1dt "$RELEASES"/*/ 2>/dev/null || true)
 }
 
 # ---------- 平台 ----------
@@ -170,7 +186,7 @@ copy_legacy_images() {
       mkdir -p "$(dirname "$target")"
       cp -p "$src" "$target"
     done < <(find "$dir/backend/images" -type f)
-  done < <(ls -1dt "$ROOT"/releases/*/ 2>/dev/null || true)
+  done < <(ls -1dt "$RELEASES"/*/ 2>/dev/null || true)
 }
 
 platform_up() {
@@ -203,7 +219,7 @@ rollback_platform() {
   compose -f "$COMPOSE" stop backend || true
   restore_db || true
   if [ -n "$PREV" ]; then
-    ln -sfn "$PREV" "$ROOT/current"
+    ln -sfn "$PREV" "$CURRENT_LINK"
   fi
   platform_up || true
   echo "$message" >&2
@@ -255,7 +271,7 @@ rollback_edge() {
   # 先写状态再重建，旧 agent 启动时才能读到失败原因。
   write_status failed "$message"
   if [ -n "$PREV" ]; then
-    ln -sfn "$PREV" "$ROOT/current"
+    ln -sfn "$PREV" "$CURRENT_LINK"
     edge_up || true
   fi
   echo "$message" >&2
@@ -299,10 +315,6 @@ on_exit() {
   fi
 }
 
-if [ "$COMPONENT" != "platform" ] && [ "$COMPONENT" != "edge" ]; then
-  echo "无法识别的安装包类型" >&2
-  exit 1
-fi
 trap on_exit EXIT
 
 if [ "$COMPONENT" = "platform" ]; then

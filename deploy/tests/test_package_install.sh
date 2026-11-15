@@ -33,7 +33,7 @@ case "$*" in
     exit 0 ;;
   *" up "*edge-agent*)
     if [ "${EDGE_READY:-1}" = 1 ]; then
-      tr -d '[:space:]' < "$SJIC_ROOT/current/VERSION" > "$SJIC_ROOT/incoming/edge.ready"
+      tr -d '[:space:]' < "$SJIC_ROOT/edge/current/VERSION" > "$SJIC_ROOT/incoming/edge.ready"
     fi
     exit 0 ;;
 esac
@@ -121,7 +121,13 @@ make_pkg() {
 }
 
 status_of() { cat "$1/incoming/$2.status.json"; }
-current_of() { basename "$(readlink -f "$1/current")"; }
+current_of() {
+  local current="$1/current"
+  if [ "${2:-platform}" = edge ]; then
+    current="$1/edge/current"
+  fi
+  basename "$(readlink -f "$current")"
+}
 
 # ---------------- 平台 ----------------
 P="$WORK/platform"
@@ -181,8 +187,11 @@ check "磁盘不足不动版本" '[ "$(current_of "$P")" = 1.4.0 ]'
 
 # ---------------- 边缘 ----------------
 E="$WORK/edge"
-mkdir -p "$E/updater" "$E/incoming" "$E/releases"
-touch "$E/updater/docker-compose.yml"
+mkdir -p "$E/updater" "$E/incoming" "$E/releases" "$E/edge/updater" "$E/edge/releases"
+touch "$E/updater/docker-compose.yml" "$E/edge/updater/docker-compose.yml"
+mkdir -p "$E/releases/platform-live"
+echo platform > "$E/releases/platform-live/VERSION"
+ln -s "$E/releases/platform-live" "$E/current"
 export SJIC_ROOT="$E"
 i=0
 for v in 1.0.0 1.1.0 1.2.0; do
@@ -191,15 +200,18 @@ for v in 1.0.0 1.1.0 1.2.0; do
 done
 
 SJIC_EDGE_INLINE=1 bash "$WORK/pkg-e-1.0.0/install.sh" > "$WORK/out.txt" 2>&1
-check "首装边缘同步执行成功" '[ "$(current_of "$E")" = 1.0.0 ] && [ ! -f "$E/systemd.log" ]'
+check "首装边缘同步执行成功" '[ "$(current_of "$E" edge)" = 1.0.0 ] && [ ! -f "$E/systemd.log" ]'
+check "边缘首装不改平台版本链接" '[ "$(current_of "$E")" = platform-live ]'
 
 bash "$WORK/pkg-e-1.1.0/install.sh" > "$WORK/out.txt" 2>&1
 check "升级经 systemd-run 执行" 'grep -q "unit=sjic-edge-upgrade" "$E/systemd.log"'
-check "升级 1.1.0 成功" '[ "$(current_of "$E")" = 1.1.0 ] && grep -q "\"state\":\"success\"" "$E/incoming/edge.status.json"'
+check "升级 1.1.0 成功" '[ "$(current_of "$E" edge)" = 1.1.0 ] && grep -q "\"state\":\"success\"" "$E/incoming/edge.status.json"'
+check "边缘升级使用独立 Compose 文件" 'grep -q "edge/updater/docker-compose.yml" "$E/docker.log"'
 check "临时任务目录已清理" '[ ! -d "$E/incoming/edge-job" ]'
 
 EDGE_READY=0 bash "$WORK/pkg-e-1.2.0/install.sh" > "$WORK/out.txt" 2>&1
-check "没有 ready 就回滚" '[ "$(current_of "$E")" = 1.1.0 ]'
+check "没有 ready 就回滚" '[ "$(current_of "$E" edge)" = 1.1.0 ]'
+check "边缘回滚不改平台版本链接" '[ "$(current_of "$E")" = platform-live ]'
 check "回滚状态" 'grep -q "3 分钟内没有正常运行" "$E/incoming/edge.status.json"'
 
 SYSTEMCTL_ACTIVE=1 bash "$WORK/pkg-e-1.2.0/install.sh" > "$WORK/out.txt" 2>&1
@@ -208,7 +220,7 @@ check "已有升级时拒绝" '[ $code -ne 0 ] && grep -q "已有升级正在执
 
 DF_FREE=100 bash "$WORK/pkg-e-1.2.0/install.sh" > "$WORK/out.txt" 2>&1
 code=$?
-check "边缘磁盘不足拒绝" '[ $code -ne 0 ] && grep -q "磁盘剩余 100 MB" "$E/incoming/edge.status.json" && [ "$(current_of "$E")" = 1.1.0 ]'
+check "边缘磁盘不足拒绝" '[ $code -ne 0 ] && grep -q "磁盘剩余 100 MB" "$E/incoming/edge.status.json" && [ "$(current_of "$E" edge)" = 1.1.0 ]'
 
 echo "passed=$PASS failed=$FAIL"
 rm -rf "$WORK"

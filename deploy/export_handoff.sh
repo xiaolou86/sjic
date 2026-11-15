@@ -151,6 +151,7 @@ export_edge() {
   copy_lf "$REPO/deploy/apply-package.sh" "$folder/updater/apply-package.sh"
   copy_lf "$REPO/edge-agent/deploy/apply-edge.sh" "$folder/updater/apply-edge.sh"
   copy_lf "$REPO/edge-agent/deploy/docker-compose.yml" "$folder/updater/docker-compose.yml"
+  copy_lf "$REPO/deploy/platform/docker-compose.yml" "$folder/updater/platform-docker-compose.yml"
   printf '%s\n' "$VERSION" > "$folder/VERSION"
   archive_dir "$folder" "$REPO/dist/sjic-edge-setup-${VERSION}.tar.gz"
   record_sha256 "$REPO/dist/sjic-edge-setup-${VERSION}.tar.gz"
@@ -159,8 +160,7 @@ export_edge() {
     echo "moving edge image from $image_src to $image_dest (no compression)..."
     mv "$image_src" "$image_dest"
   fi
-  echo "正在计算边缘镜像校验和..."
-  record_sha256 "$image_dest"
+  rm -f "$image_dest.sha256"
 }
 
 if [ "$COMPONENT" = "platform" ] || [ "$COMPONENT" = "all" ]; then

@@ -49,7 +49,7 @@ if ! docker image inspect sjic-edge:jetson >/dev/null 2>&1; then
   exit 1
 fi
 
-mkdir -p "$ROOT/updater" "$ROOT/incoming" "$ROOT/releases" \
+mkdir -p "$ROOT/updater" "$ROOT/incoming" "$ROOT/releases" "$ROOT/edge/updater" \
   "$ROOT/edge/models" "$ROOT/edge/alerts" "$ROOT/edge/logs"
 
 install_file() {
@@ -63,20 +63,30 @@ install_file() {
 install_file "$HERE/updater/verify_release.py" "$ROOT/updater/verify_release.py" 644
 install_file "$HERE/updater/apply-package.sh" "$ROOT/updater/apply-package.sh" 755
 install_file "$HERE/updater/apply-edge.sh" "$ROOT/updater/apply-edge.sh" 755
-install_file "$HERE/updater/docker-compose.yml" "$ROOT/updater/docker-compose.yml" 644
+install_file "$HERE/updater/docker-compose.yml" "$ROOT/edge/updater/docker-compose.yml" 644
+if [ -f "$HERE/updater/platform-docker-compose.yml" ] && \
+   { [ ! -f "$ROOT/updater/docker-compose.yml" ] || \
+     ! grep -qE '^[[:space:]]+backend:' "$ROOT/updater/docker-compose.yml"; }; then
+  install_file "$HERE/updater/platform-docker-compose.yml" "$ROOT/updater/docker-compose.yml" 644
+fi
 
 if [ ! -f "$ROOT/edge/config.yaml" ]; then
   sed 's/\r$//' "$HERE/config.yaml.example" > "$ROOT/edge/config.yaml"
   echo "已写入 $ROOT/edge/config.yaml"
 fi
 
-if [ ! -L "$ROOT/current" ]; then
+if [ -e "$ROOT/edge/current" ] && [ ! -L "$ROOT/edge/current" ]; then
+  echo "$ROOT/edge/current 已存在且不是符号链接。为避免覆盖现有数据，停止安装。" >&2
+  exit 1
+fi
+
+if [ ! -L "$ROOT/edge/current" ]; then
   STAGING="$(mktemp -d "$ROOT/incoming/staging.XXXXXX")"
   tar -xzf "$PKG" -C "$STAGING"
   SJIC_ROOT="$ROOT" SJIC_EDGE_INLINE=1 bash "$STAGING/install.sh"
   echo "边缘 ${VERSION} 已启动。平台地址在 $ROOT/edge/config.yaml，修改后执行: docker restart sjic-edge"
 else
-  echo "已存在 /opt/sjic/current，不覆盖应用和配置。已导入镜像并更新升级器，正在重建容器。"
-  compose -f "$ROOT/updater/docker-compose.yml" up -d --force-recreate
-  echo "容器已按现有应用重建。当前应用版本见 $ROOT/current/VERSION。平台地址在 $ROOT/edge/config.yaml。"
+  echo "已存在 /opt/sjic/edge/current，不覆盖应用和配置。已导入镜像并更新升级器，正在重建容器。"
+  compose -f "$ROOT/edge/updater/docker-compose.yml" up -d --force-recreate
+  echo "容器已按现有应用重建。当前应用版本见 $ROOT/edge/current/VERSION。平台地址在 $ROOT/edge/config.yaml。"
 fi

@@ -8,14 +8,20 @@ EXPECT="${2:-}"
 ROOT="${SJIC_ROOT:-/opt/sjic}"
 COMPONENT="${SJIC_COMPONENT:?platform 或 edge}"
 case "$COMPONENT" in
-  platform) CONTAINER=sjic-backend ;;
-  edge) CONTAINER=sjic-edge ;;
+  platform)
+    CONTAINER=sjic-backend
+    CURRENT_LINK="$ROOT/current"
+    ;;
+  edge)
+    CONTAINER=sjic-edge
+    CURRENT_LINK="$ROOT/edge/current"
+    ;;
   *) echo "未知组件 $COMPONENT" >&2; exit 1 ;;
 esac
 
 INCOMING="$ROOT/incoming"
 VERIFY="$ROOT/updater/verify_release.py"
-mkdir -p "$INCOMING" "$ROOT/releases"
+mkdir -p "$INCOMING"
 
 write_status() {
   local state="$1"
@@ -26,8 +32,8 @@ write_status() {
 }
 
 CURRENT=""
-if [ -f "$ROOT/current/VERSION" ]; then
-  CURRENT="$(tr -d '[:space:]' < "$ROOT/current/VERSION")"
+if [ -f "$CURRENT_LINK/VERSION" ]; then
+  CURRENT="$(tr -d '[:space:]' < "$CURRENT_LINK/VERSION")"
 fi
 
 if [ ! -f "$PKG" ]; then
