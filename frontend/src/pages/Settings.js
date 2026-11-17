@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Grid, TextField, Button, Typography, Snackbar, Alert,
-  Card, CardContent, Box, Avatar, Stack, FormControlLabel, Switch
+  Card, CardContent, Box, Avatar, Stack, FormControlLabel, Switch,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton
 } from '@mui/material';
-import { Save, CloudUpload, Delete, RestartAlt, Upgrade } from '@mui/icons-material';
+import { Save, CloudUpload, Delete, RestartAlt, Upgrade, ContentCopy } from '@mui/icons-material';
 import axios, { getBaseUrl } from '../utils/axios';
 import { UI_THEME_OPTIONS, DEFAULT_UI_THEME } from '../theme';
 
@@ -42,6 +43,9 @@ function Settings() {
   const [upgradeInfo, setUpgradeInfo] = useState(null);
   const [upgradeBusy, setUpgradeBusy] = useState(false);
   const canUpgrade = isVendor || isCustomerAdmin;
+  const [apiKeys, setApiKeys] = useState([]);
+  const [apiKeyName, setApiKeyName] = useState('');
+  const [loadingApiKeys, setLoadingApiKeys] = useState(false);
 
   const showMsg = (type, content) => {
     setMessage({ type, content });
@@ -98,14 +102,28 @@ function Settings() {
     }
   }, [canUpgrade]);
 
+  const fetchApiKeys = useCallback(async () => {
+    if (!canUpgrade) return;
+    setLoadingApiKeys(true);
+    try {
+      const response = await axios.get('/api/admin/integration-api-keys');
+      setApiKeys(response.items || []);
+    } catch (error) {
+      showMsg('error', '获取第三方 API Key 失败: ' + (error.response?.data?.error || error.message));
+    } finally {
+      setLoadingApiKeys(false);
+    }
+  }, [canUpgrade]);
+
   useEffect(() => {
     fetchLicense();
     fetchSettings();
     fetchUpgrade();
+    fetchApiKeys();
     const onLicense = () => fetchLicense();
     window.addEventListener('license-updated', onLicense);
     return () => window.removeEventListener('license-updated', onLicense);
-  }, [fetchLicense, fetchSettings, fetchUpgrade]);
+  }, [fetchLicense, fetchSettings, fetchUpgrade, fetchApiKeys]);
 
   useEffect(() => {
     const state = upgradeInfo?.platform?.state;
@@ -144,6 +162,37 @@ function Settings() {
         [field]: event.target.value
       }
     }));
+  };
+
+  const handleCreateApiKey = async () => {
+    try {
+      const created = await axios.post('/api/admin/integration-api-keys', { name: apiKeyName });
+      setApiKeys((previous) => [...previous, created]);
+      setApiKeyName('');
+      showMsg('success', 'API Key 已创建，可随时在此查看');
+    } catch (error) {
+      showMsg('error', '创建 API Key 失败: ' + (error.response?.data?.error || error.message));
+    }
+  };
+
+  const handleDeleteApiKey = async (item) => {
+    if (!window.confirm(`确定撤销「${item.name}」吗？使用此 Key 的第三方调用将立即失效。`)) return;
+    try {
+      await axios.delete(`/api/admin/integration-api-keys/${item.id}`);
+      setApiKeys((previous) => previous.filter((entry) => entry.id !== item.id));
+      showMsg('success', 'API Key 已撤销');
+    } catch (error) {
+      showMsg('error', '撤销 API Key 失败: ' + (error.response?.data?.error || error.message));
+    }
+  };
+
+  const handleCopyApiKey = async (key) => {
+    try {
+      await navigator.clipboard.writeText(key);
+      showMsg('success', 'API Key 已复制');
+    } catch (error) {
+      showMsg('error', '复制失败，请手动选择并复制');
+    }
   };
 
   const handleLogoUpload = async (event) => {
@@ -255,6 +304,77 @@ function Settings() {
       <Grid item xs={12}>
         <Typography variant="h5" gutterBottom>系统设置</Typography>
       </Grid>
+
+      {canUpgrade && (
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>第三方告警 API Key</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                管理第三方查询和确认告警的密钥。密钥以明文保存在平台数据库中，并可由管理员随时查看；请妥善限制管理账号和数据库访问，并通过 HTTPS 调用。
+              </Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 2 }}>
+                <TextField
+                  size="small"
+                  label="密钥名称"
+                  value={apiKeyName}
+                  onChange={(event) => setApiKeyName(event.target.value)}
+                  inputProps={{ maxLength: 80 }}
+                  sx={{ minWidth: 240 }}
+                />
+                <Button
+                  variant="contained"
+                  onClick={handleCreateApiKey}
+                  disabled={loadingApiKeys || !apiKeyName.trim() || apiKeys.length >= 100}
+                >
+                  创建 API Key
+                </Button>
+                <Button variant="outlined" onClick={fetchApiKeys} disabled={loadingApiKeys}>
+                  刷新
+                </Button>
+              </Stack>
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>名称</TableCell>
+                      <TableCell>API Key</TableCell>
+                      <TableCell>创建时间</TableCell>
+                      <TableCell>创建人</TableCell>
+                      <TableCell align="right">操作</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {apiKeys.map((item) => (
+                      <TableRow key={item.id}>
+                        <TableCell>{item.name}</TableCell>
+                        <TableCell sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>{item.key}</TableCell>
+                        <TableCell>{item.created_at ? new Date(item.created_at).toLocaleString() : '-'}</TableCell>
+                        <TableCell>{item.created_by || '-'}</TableCell>
+                        <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                          <IconButton aria-label="复制 API Key" onClick={() => handleCopyApiKey(item.key)}>
+                            <ContentCopy fontSize="small" />
+                          </IconButton>
+                          <IconButton aria-label="删除 API Key" color="error" onClick={() => handleDeleteApiKey(item)}>
+                            <Delete fontSize="small" />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {!apiKeys.length && (
+                      <TableRow>
+                        <TableCell colSpan={5} align="center">
+                          {loadingApiKeys ? '加载中…' : '暂无 API Key'}
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </CardContent>
+          </Card>
+        </Grid>
+      )}
 
       <Grid item xs={12}>
         <Card>

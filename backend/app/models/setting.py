@@ -13,6 +13,7 @@ class Setting(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
 
     DEFAULT_CONFIG = {
+        'integration_api_keys': [],
         'external_alert_api': {
             'url': '',
             'token': '',
@@ -83,8 +84,9 @@ class Setting(db.Model):
 
     def to_dict(self):
         merged = self.merged_config(self.config)
-        # 密码哈希只给登录校验用，不进设置接口和日志
+        # Credentials and password hashes are served only by dedicated admin APIs.
         merged.pop('accounts', None)
+        merged.pop('integration_api_keys', None)
         current_app.logger.info(f"Converting to dict, current config: {merged}")
         return merged
 

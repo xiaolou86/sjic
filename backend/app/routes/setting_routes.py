@@ -67,6 +67,8 @@ def update_settings():
         data = request.get_json() or {}
         # 密码哈希只允许走 /api/auth/password，避免保存设置时被覆盖
         data.pop('accounts', None)
+        # API Key 明文只允许通过管理员专用接口管理，避免普通设置接口泄露或覆盖。
+        data.pop('integration_api_keys', None)
         current_app.logger.info(f"Received settings update: {data}")
 
         from app.middleware.auth import get_token_payload

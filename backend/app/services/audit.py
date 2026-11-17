@@ -116,6 +116,8 @@ def describe_operation(method, path, body):
         ('DELETE', r'^/api/nodes/(\d+)$', 'delete', '节点', '删除节点'),
         ('POST', r'^/api/nodes/(\d+)/restart$', 'operate', '节点', '重启节点'),
         ('POST', r'^/api/admin/restart-backend$', 'operate', '系统', '重启后端'),
+        ('POST', r'^/api/admin/integration-api-keys$', 'create', '系统设置', '创建第三方 API Key'),
+        ('DELETE', r'^/api/admin/integration-api-keys/([a-fA-F0-9]+)$', 'delete', '系统设置', '撤销第三方 API Key'),
         ('POST', r'^/api/admin/upgrades/platform$', 'update', '系统', '上传平台安装包'),
         ('POST', r'^/api/admin/upgrades/edge$', 'update', '系统', '上传边缘安装包'),
         ('POST', r'^/api/admin/upgrades/platform/apply$', 'operate', '系统', '升级管理平台'),
@@ -142,6 +144,19 @@ def describe_operation(method, path, body):
         status = body.get('review_status') if isinstance(body.get('review_status'), str) else ''
         verb = _REVIEW_LABELS.get(status, '审核告警')
         return {'action': 'update', 'module': '告警', 'summary': f'{verb} #{review.group(1)}'}
+
+    integration_review = re.match(r'^/api/integration/alerts/(\d+)/review$', path)
+    if integration_review and method in ('POST', 'PATCH'):
+        status = body.get('review_status') if isinstance(body.get('review_status'), str) else ''
+        if not status:
+            status = body.get('status') if isinstance(body.get('status'), str) else ''
+        verb = _REVIEW_LABELS.get(status, '审核告警')
+        return {
+            'action': 'update',
+            'module': '告警',
+            'summary': f'{verb} #{integration_review.group(1)}',
+            'username': 'third_party',
+        }
 
     power = re.match(r'^/api/nodes/(\d+)/power$', path)
     if power and method == 'POST':

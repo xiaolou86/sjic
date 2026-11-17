@@ -2,15 +2,17 @@
 告警管理路由蓝图
 """
 import csv
+import hmac
 import io
 import os
 import zipfile
 from datetime import datetime
+from functools import wraps
 
 from flask import Blueprint, jsonify, request, send_from_directory, Response, current_app
 from sqlalchemy import or_
 from app.extensions import db, socketio
-from app.models import Alert, Camera
+from app.models import Alert, Camera, Setting
 from app.models.alert import ALERT_REVIEW_STATUSES
 from app.middleware.auth import token_required, get_token_payload
 from app.utils.algorithm_catalog import label_for_alert_type
@@ -43,6 +45,39 @@ def _alert_to_client(alert):
     data = alert.to_dict()
     data['alert_type_label'] = label_for_alert_type(alert.alert_type)
     return data
+
+
+def third_party_api_key_required(f):
+    """Authenticate external integrations using the dedicated X-API-Key header."""
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        settings = Setting.query.first()
+        integration_keys = []
+        if settings and isinstance(settings.config, dict):
+            stored_keys = settings.config.get('integration_api_keys')
+            if isinstance(stored_keys, list):
+                integration_keys = [
+                    item.get('key')
+                    for item in stored_keys
+                    if isinstance(item, dict)
+                    and isinstance(item.get('key'), str)
+                    and item.get('key')
+                ]
+
+        if not integration_keys:
+            return jsonify({'error': '第三方接口尚未配置 API Key'}), 503
+
+        provided_key = request.headers.get('X-API-Key', '')
+        provided_bytes = provided_key.encode('utf-8')
+        if not provided_key or not any(
+            hmac.compare_digest(provided_bytes, key.encode('utf-8'))
+            for key in integration_keys
+        ):
+            return jsonify({'error': 'API Key 无效或缺失'}), 401
+
+        return f(*args, **kwargs)
+
+    return decorated
 
 
 EXPORT_LIMIT = 1000
@@ -189,6 +224,80 @@ def review_alert(alert_id):
         db.session.rollback()
         current_app.logger.error(f"Error reviewing alert: {str(e)}")
         return jsonify({'error': str(e)}), 500
+
+
+@alert_bp.route('/api/integration/alerts', methods=['GET'])
+@third_party_api_key_required
+def get_integration_alerts():
+    """第三方查询告警；查询条件与分页和管理端告警列表一致。"""
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 20, type=int)
+    if page < 1:
+        return jsonify({'error': 'page 必须大于等于 1'}), 400
+    if per_page < 1 or per_page > 100:
+        return jsonify({'error': 'per_page 必须在 1 到 100 之间'}), 400
+
+    try:
+        pagination = _alert_query_from_args().paginate(
+            page=page,
+            per_page=per_page,
+            max_per_page=100,
+            error_out=False,
+        )
+        return jsonify({
+            'items': [_alert_to_client(alert) for alert in pagination.items],
+            'total': pagination.total,
+            'pages': pagination.pages,
+            'current_page': page,
+        })
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Error getting integration alerts')
+        return jsonify({'error': '获取告警失败'}), 500
+
+
+@alert_bp.route('/api/integration/alerts/<int:alert_id>/review', methods=['PATCH', 'POST'])
+@third_party_api_key_required
+def review_integration_alert(alert_id):
+    """第三方将告警标记为属实或误报。"""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': '请求体必须为 JSON 对象'}), 400
+
+    status = data.get('review_status') or data.get('status') or ''
+    if status not in ('confirmed', 'false_positive'):
+        return jsonify({
+            'error': '无效的处理状态，请使用 confirmed / false_positive',
+        }), 400
+
+    if 'review_note' in data:
+        note = data['review_note']
+        if note is not None and not isinstance(note, str):
+            return jsonify({'error': 'review_note 必须是字符串或 null'}), 400
+        if note is not None:
+            note = note.strip() or None
+        if note and len(note) > 2000:
+            return jsonify({'error': 'review_note 不能超过 2000 个字符'}), 400
+    else:
+        note = None
+
+    try:
+        alert = Alert.query.get(alert_id)
+        if alert is None:
+            return jsonify({'error': '告警不存在'}), 404
+
+        alert.review_status = status
+        if 'review_note' in data:
+            alert.review_note = note
+        alert.reviewed_by = 'third_party'
+        alert.reviewed_at = datetime.now()
+
+        db.session.commit()
+        return jsonify(_alert_to_client(alert))
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception('Error reviewing integration alert')
+        return jsonify({'error': '确认告警失败'}), 500
 
 
 def _export_ids():
