@@ -2,6 +2,10 @@
 
 此接口供外部系统查询告警，并将告警标记为属实或误报。与管理端 JWT 接口分开，使用独立 API Key。
 
+## Swagger 调试
+
+后端启动后打开 `/apidocs/`，在「第三方告警接口 (Third-party Alerts)」分组查看查询和确认接口。点击 Authorize，选择 `ThirdPartyApiKey` 并填入系统设置中创建的 Key；Swagger UI 会通过 `X-API-Key` 请求头发送。
+
 ## 管理 API Key
 
 登录管理平台后，打开「系统设置」中的「第三方告警 API Key」：

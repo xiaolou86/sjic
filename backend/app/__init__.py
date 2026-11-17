@@ -195,7 +195,29 @@ def create_app(config_class=Config):
 
     # 注册 Swagger
     from flasgger import Swagger
-    swagger = Swagger(app)
+    swagger_template = {
+        'swagger': '2.0',
+        'info': {
+            'title': 'SJIC API',
+            'description': 'SJIC 管理平台 API。第三方告警接口使用独立的 X-API-Key。',
+            'version': '1.0.0',
+        },
+        'securityDefinitions': {
+            'APIKeyHeader': {
+                'type': 'apiKey',
+                'name': 'Authorization',
+                'in': 'header',
+                'description': '管理端 JWT，格式：Bearer <token>',
+            },
+            'ThirdPartyApiKey': {
+                'type': 'apiKey',
+                'name': 'X-API-Key',
+                'in': 'header',
+                'description': '在系统设置中创建的第三方告警 API Key',
+            },
+        },
+    }
+    Swagger(app, template=swagger_template)
 
     return app
 

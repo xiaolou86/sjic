@@ -229,7 +229,106 @@ def review_alert(alert_id):
 @alert_bp.route('/api/integration/alerts', methods=['GET'])
 @third_party_api_key_required
 def get_integration_alerts():
-    """第三方查询告警；查询条件与分页和管理端告警列表一致。"""
+    """
+    第三方分页查询告警
+    ---
+    tags:
+      - 第三方告警接口 (Third-party Alerts)
+    summary: 分页查询告警
+    description: 使用 X-API-Key 请求头认证。API Key 可在系统设置中创建和撤销。
+    security:
+      - ThirdPartyApiKey: []
+    parameters:
+      - name: page
+        in: query
+        type: integer
+        default: 1
+        minimum: 1
+        description: 页码，从 1 开始
+      - name: per_page
+        in: query
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+        description: 每页数量，范围 1–100
+      - name: keyword
+        in: query
+        type: string
+        description: 按摄像头名、告警类型、告警说明或确认备注模糊查询
+      - name: start
+        in: query
+        type: string
+        description: 起始时间，支持 ISO 8601 或 YYYY-MM-DD
+      - name: end
+        in: query
+        type: string
+        description: 截止时间，支持 ISO 8601 或 YYYY-MM-DD
+      - name: review_status
+        in: query
+        type: string
+        enum: [pending, confirmed, false_positive, all]
+        description: 确认状态过滤
+    responses:
+      200:
+        description: 告警列表和分页信息
+        schema:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  camera_id:
+                    type: integer
+                    x-nullable: true
+                  camera_name:
+                    type: string
+                  alert_type:
+                    type: string
+                  confidence:
+                    type: number
+                    x-nullable: true
+                  image_url:
+                    type: string
+                    x-nullable: true
+                  message:
+                    type: string
+                    x-nullable: true
+                  timestamp:
+                    type: string
+                    format: date-time
+                  review_status:
+                    type: string
+                    enum: [pending, confirmed, false_positive]
+                  reviewed_by:
+                    type: string
+                    x-nullable: true
+                  reviewed_at:
+                    type: string
+                    format: date-time
+                    x-nullable: true
+                  review_note:
+                    type: string
+                    x-nullable: true
+                  alert_type_label:
+                    type: string
+            total:
+              type: integer
+            pages:
+              type: integer
+            current_page:
+              type: integer
+      400:
+        description: 分页参数无效
+      401:
+        description: API Key 缺失或无效
+      503:
+        description: 尚未创建第三方 API Key
+    """
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 20, type=int)
     if page < 1:
@@ -259,7 +358,66 @@ def get_integration_alerts():
 @alert_bp.route('/api/integration/alerts/<int:alert_id>/review', methods=['PATCH', 'POST'])
 @third_party_api_key_required
 def review_integration_alert(alert_id):
-    """第三方将告警标记为属实或误报。"""
+    """
+    第三方确认告警
+    ---
+    tags:
+      - 第三方告警接口 (Third-party Alerts)
+    summary: 将告警标记为属实或误报
+    description: 使用 X-API-Key 请求头认证。仅支持 confirmed（属实）和 false_positive（误报）。
+    security:
+      - ThirdPartyApiKey: []
+    parameters:
+      - name: alert_id
+        in: path
+        type: integer
+        required: true
+        description: 告警 ID
+      - name: body
+        in: body
+        required: true
+        schema:
+          type: object
+          required:
+            - review_status
+          properties:
+            review_status:
+              type: string
+              enum: [confirmed, false_positive]
+              description: 确认结果
+            review_note:
+              type: string
+              x-nullable: true
+              description: 可选备注；省略时保留原备注，空字符串或 null 清除备注
+    responses:
+      200:
+        description: 更新后的告警记录
+        schema:
+          type: object
+          properties:
+            id:
+              type: integer
+            review_status:
+              type: string
+              enum: [confirmed, false_positive]
+            reviewed_by:
+              type: string
+              example: third_party
+            reviewed_at:
+              type: string
+              format: date-time
+            review_note:
+              type: string
+              x-nullable: true
+      400:
+        description: 请求体或确认状态无效
+      401:
+        description: API Key 缺失或无效
+      404:
+        description: 告警不存在
+      503:
+        description: 尚未创建第三方 API Key
+    """
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({'error': '请求体必须为 JSON 对象'}), 400
