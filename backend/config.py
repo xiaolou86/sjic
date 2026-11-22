@@ -68,6 +68,14 @@ def load_secret_key():
 
 class Config:
     SECRET_KEY = load_secret_key()
+
+    # SSO assertion signing is separate from SJIC's own session JWT key.
+    SSO_SHARED_SECRET = os.environ.get('SSO_SHARED_SECRET', 'QHYFZuDvXOGgxXQu16eV48U4lR0HzUuGzJUP09rZ6W0=')
+    SSO_ALLOWED_ORIGINS = [
+        origin.strip()
+        for origin in os.environ.get('SSO_ALLOWED_ORIGINS', '').split(',')
+        if origin.strip()
+    ]
     
     # MQTT 配置 (支持环境变量与 YAML，Docker 部署时通过 mosquitto 容器名连接)
     MQTT_BROKER_URL = os.environ.get('MQTT_BROKER_URL') or get_cfg('mqtt', 'broker_url', '127.0.0.1')

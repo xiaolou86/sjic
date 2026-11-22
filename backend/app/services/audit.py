@@ -85,6 +85,14 @@ def describe_operation(method, path, body):
         who = username.strip()[:64] or '未知用户'
         return {'action': 'login', 'module': '认证', 'summary': f'登录：{who}', 'username': who}
 
+    if path == '/api/sso/login' and method == 'POST':
+        return {
+            'action': 'login',
+            'module': '认证',
+            'summary': 'SSO 登录',
+            'username': 'sso',
+        }
+
     if path == '/api/logout' and method == 'POST':
         return {'action': 'logout', 'module': '认证', 'summary': '退出登录'}
 

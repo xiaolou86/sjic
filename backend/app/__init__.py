@@ -65,6 +65,13 @@ def create_app(config_class=Config):
     # ---- 初始化扩展 ----
     # CORS
     cors.init_app(app, resources={
+        r"/api/sso/login": {
+            "origins": getattr(config_class, 'SSO_ALLOWED_ORIGINS', []),
+            "methods": ["POST", "OPTIONS"],
+            "allow_headers": ["Content-Type"],
+            "supports_credentials": False,
+            "max_age": 300,
+        },
         r"/*": {
             "origins": "*",
             "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],

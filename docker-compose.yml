@@ -37,6 +37,8 @@ services:
       - STORAGE_TYPE=${STORAGE_TYPE:-NGINX}
       - DOWNLOAD_SECURE_KEY=${DOWNLOAD_SECURE_KEY:-my-super-secret-key-for-nginx}
       - LICENSE_SIGNING_KEY=${LICENSE_SIGNING_KEY:-change-me-sjic-license-signing-key}
+      - SSO_SHARED_SECRET=${SSO_SHARED_SECRET:-QHYFZuDvXOGgxXQu16eV48U4lR0HzUuGzJUP09rZ6W0=}
+      - SSO_ALLOWED_ORIGINS=${SSO_ALLOWED_ORIGINS:-}
       - SJIC_IN_CONTAINER=1
       # 可选：无 machine-id 挂载时显式传入宿主机标识
       - HOST_MACHINE_ID=${HOST_MACHINE_ID:-}

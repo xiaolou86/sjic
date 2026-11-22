@@ -5,6 +5,7 @@ from flask import Blueprint, jsonify, request, make_response, current_app
 from flask_cors import cross_origin
 import jwt
 from datetime import datetime, timedelta
+from time import time
 from config import Config
 from app.extensions import db
 from app.middleware.auth import token_required, get_token_payload
@@ -17,6 +18,8 @@ from app.services.accounts import (
 )
 
 auth_bp = Blueprint('auth', __name__)
+
+SSO_ASSERTION_MAX_AGE_SECONDS = 60
 
 
 @auth_bp.route('/api/login', methods=['POST', 'OPTIONS'])
@@ -84,6 +87,98 @@ def login():
         return response
 
     return jsonify({'error': 'Invalid credentials'}), 401
+
+
+@auth_bp.route('/api/sso/login', methods=['POST'])
+def sso_login():
+    """
+    使用宿主平台签发的短时 JWT 断言登录
+    ---
+    tags:
+      - 认证 (Auth)
+    summary: SSO 登录并换取 SJIC JWT
+    description: >-
+      宿主平台后端使用单独的 SSO_SHARED_SECRET 签发 HS256 JWT。
+      必须包含 sub、iat、exp；有效期不得超过 60 秒。
+      浏览器可以将断言放入 JSON 请求体提交。宿主签名密钥不可放在浏览器中。
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required:
+            - assertion
+          properties:
+            assertion:
+              type: string
+              description: 宿主后端签名的 HS256 JWT 断言
+    responses:
+      200:
+        description: SSO 验证成功，返回 SJIC 自己签发的 JWT
+      400:
+        description: 请求体或身份声明无效
+      401:
+        description: 断言签名、身份标识或有效期无效
+      503:
+        description: SJIC 尚未配置 SSO
+    """
+    shared_secret = current_app.config.get('SSO_SHARED_SECRET')
+    if not isinstance(shared_secret, str) or len(shared_secret.encode('utf-8')) < 32:
+        return jsonify({'error': 'SSO 尚未配置有效的共享密钥'}), 503
+
+    data = request.get_json(silent=True)
+    assertion = data.get('assertion') if isinstance(data, dict) else None
+    if not isinstance(assertion, str) or not assertion.strip():
+        return jsonify({'error': '请求体必须包含 assertion'}), 400
+
+    try:
+        claims = jwt.decode(
+            assertion,
+            shared_secret,
+            algorithms=['HS256'],
+            options={
+                'require': ['sub', 'iat', 'exp'],
+                'verify_iss': False,
+                'verify_aud': False,
+            },
+        )
+    except jwt.InvalidTokenError:
+        return jsonify({'error': 'SSO 断言无效或已过期'}), 401
+
+    subject = claims.get('sub')
+    issued_at = claims.get('iat')
+    expires_at = claims.get('exp')
+    if (
+        not isinstance(subject, str)
+        or not subject.strip()
+        or len(subject.strip()) > 64
+        or not isinstance(issued_at, (int, float))
+        or isinstance(issued_at, bool)
+        or not isinstance(expires_at, (int, float))
+        or isinstance(expires_at, bool)
+        or expires_at <= issued_at
+        or expires_at - issued_at > SSO_ASSERTION_MAX_AGE_SECONDS
+        or issued_at > time()
+    ):
+        return jsonify({'error': 'SSO 身份声明内容无效'}), 401
+
+    username = subject.strip()
+    role = 'customer'
+    token = jwt.encode({
+        'user': username,
+        'role': role,
+        'exp': datetime.utcnow() + timedelta(hours=24),
+    }, Config.SECRET_KEY, algorithm='HS256')
+    if isinstance(token, bytes):
+        token = token.decode('utf-8')
+
+    current_app.logger.info('SSO login succeeded for subject=%s', username)
+    return jsonify({
+        'token': token,
+        'username': username,
+        'role': role,
+    })
 
 
 @auth_bp.route('/api/logout', methods=['POST'])
