@@ -18,6 +18,7 @@ class Task(db.Model):
     pose_algorithm_id = db.Column(db.Integer, db.ForeignKey('algorithms.id'), nullable=True)
     algorithm_parameters = db.Column(db.JSON)  # 所有算法特定参数
     status = db.Column(db.String(20), default='stopped')
+    status_message = db.Column(db.Text, nullable=True)
     # 边缘架构新增字段
     edge_node_id = db.Column(db.Integer, db.ForeignKey('edge_nodes.id'), nullable=True) # 指派给哪个边缘节点执行
     run_status = db.Column(db.String(20), default='stopped') # 边缘端实际的运行状态: waiting(等节点上线), starting, running, stopped, error
@@ -55,6 +56,7 @@ class Task(db.Model):
             'run_status': self.run_status,
             'algorithm_parameters': self.algorithm_parameters,
             'status': self.status,
+            'status_message': self.status_message,
             'schedule_start': self.schedule_start,
             'schedule_end': self.schedule_end,
             'schedule_paused': bool(self.schedule_paused),

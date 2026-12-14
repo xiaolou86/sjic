@@ -100,6 +100,7 @@ def _alert_query_from_args(source=None):
             Alert.message.ilike(like),
             Camera.name.ilike(like),
             Alert.camera_name.ilike(like),
+            Alert.node_name.ilike(like),
             Alert.review_note.ilike(like),
         ))
     if start is not None:
@@ -255,7 +256,7 @@ def get_integration_alerts():
       - name: keyword
         in: query
         type: string
-        description: 按摄像头名、告警类型、告警说明或确认备注模糊查询
+        description: 按节点名、摄像头名、告警类型、告警说明或确认备注模糊查询
       - name: start
         in: query
         type: string
@@ -286,6 +287,8 @@ def get_integration_alerts():
                     type: integer
                     x-nullable: true
                   camera_name:
+                    type: string
+                  node_name:
                     type: string
                   alert_type:
                     type: string
@@ -528,7 +531,7 @@ def export_alerts():
             csv_buf = io.StringIO()
             writer = csv.writer(csv_buf)
             writer.writerow([
-                'id', 'timestamp', 'camera_id', 'camera_name',
+                'id', 'timestamp', 'camera_id', 'camera_name', 'node_name',
                 'alert_type', 'alert_type_label', 'message', 'confidence',
                 'review_status', 'reviewed_by', 'reviewed_at', 'review_note',
                 'image_file', 'raw_image_file'
@@ -555,6 +558,7 @@ def export_alerts():
                     alert.timestamp.isoformat() if alert.timestamp else '',
                     alert.camera_id,
                     camera_name,
+                    alert.to_dict().get('node_name') or '',
                     alert.alert_type or '',
                     label_for_alert_type(alert.alert_type),
                     alert.message or '',

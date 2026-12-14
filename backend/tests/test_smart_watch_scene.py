@@ -31,7 +31,21 @@ class SmartWatchSceneTest(unittest.TestCase):
         self.assertNotIn('smart_glasses', ids)
         self.assertNotIn('chin_rest', ids)
         self.assertNotIn('look_aside', ids)
+        self.assertNotIn('not_looking_screen', ids)
         self.assertEqual(catalog.alert_type_labels()['smart_watch'], '智能手表作弊检测')
+
+    def test_new_detection_scene_presets_have_labels(self):
+        presets = {item['id']: item for item in catalog.OD_SCENE_PRESETS}
+        expected = {
+            'booknotes': '识别翻书',
+            'turnhead': '识别东张西望',
+            'passnotes': '识别传递纸条',
+        }
+        for scene_id, name in expected.items():
+            with self.subTest(scene_id=scene_id):
+                self.assertEqual(presets[scene_id]['name'], name)
+                self.assertEqual(presets[scene_id]['defaults']['alert_type'], scene_id)
+                self.assertEqual(catalog.alert_type_labels()[scene_id], name)
 
     def test_watch_fusion_needs_both_models_and_class(self):
         params = {'fusions': [{'type': 'smart_watch', 'class_ids': [4], 'enabled': True}]}

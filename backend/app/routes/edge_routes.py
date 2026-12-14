@@ -187,9 +187,11 @@ def receive_alert():
                 camera = Camera.query.get(int(camera_id))
             except (TypeError, ValueError):
                 camera = None
+        task = Task.query.get(int(task_id)) if task_id else None
         alert = Alert(
             camera_id=camera_id,
             camera_name=camera.name if camera else None,
+            node_name=task.edge_node.name if task and task.edge_node else None,
             task_id=int(task_id) if task_id else None,
             algorithm_id=int(algorithm_id) if algorithm_id else None,
             alert_type=alert_type,

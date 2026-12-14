@@ -163,6 +163,7 @@ class DetectorService:
         else:
             task.status = 'waiting'
         task.run_status = task.status
+        task.status_message = None
         # 手动/自动启动后，允许调度器继续按时段管理
         if task.has_schedule():
             task.schedule_paused = False
@@ -282,6 +283,10 @@ class DetectorService:
 
             task.status = 'stopped'
             task.run_status = 'stopped'
+            task.status_message = (
+                '用户手动停止' if pause_schedule is not False
+                else '已到计划停止时间'
+            )
             # pause_schedule=True：用户手动停止，不再自动拉起
             # pause_schedule=False：调度器按时段停止，次日仍可自动启动
             # None：若为定时任务则视为手动暂停

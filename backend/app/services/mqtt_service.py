@@ -114,6 +114,11 @@ class MqttService:
                         logger.warning(f"Task {t.id} stopped on node {mac} (Cause: {reported_status})")
                         t.status = 'stopped'
                         t.run_status = 'stopped'
+                        t.status_message = (
+                            '算力节点已离线，任务停止'
+                            if reported_status == 'offline'
+                            else '节点未检测到该任务进程，可能已异常退出'
+                        )
 
                 db.session.commit()
                 if reported_status == 'online':
@@ -143,6 +148,7 @@ class MqttService:
                 logger.warning(f"Waiting task {t.id} failed to start on {node.mac_address}: {result.get('message')}")
                 t.status = 'stopped'
                 t.run_status = 'stopped'
+                t.status_message = result.get('message') or '节点启动任务失败'
                 db.session.commit()
 
     def _handle_task_status(self, data):
@@ -153,7 +159,7 @@ class MqttService:
         with self.app.app_context():
             task_id = data.get('task_id')
             status = data.get('status') # running, stopped, error
-            message = data.get('message', '')
+            message = data.get('message') or ''
             
             if not task_id:
                 return
@@ -164,6 +170,11 @@ class MqttService:
                     task.run_status = status
                     # 同时更新主状态，确保 UI 反应一致
                     task.status = status 
+                    task.status_message = (
+                        '收到停止指令'
+                        if status == 'stopped' and message == 'Task stopped by command'
+                        else str(message).strip() or None
+                    )
                     db.session.commit()
                     logger.info(f"Task {task_id} status updated to {status}: {message}")
                     

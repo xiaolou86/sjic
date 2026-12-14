@@ -185,7 +185,7 @@ function Tasks() {
   useEffect(() => {
     if (!formData.edge_node_id) return;
     if (formData.cameraId) return;
-    const node = nodes.find(n => n.id === formData.edge_node_id);
+    const node = nodes.find(n => String(n.id) === String(formData.edge_node_id));
     const ids = Array.isArray(node?.bound_camera_ids) ? node.bound_camera_ids : [];
     // 仅当节点只绑定了 1 个视频源时才自动回填；否则改为提示 + 过滤列表，避免误选
     if (ids.length === 1) {
@@ -195,7 +195,7 @@ function Tasks() {
 
   const getNodeBoundCameraIds = () => {
     if (!formData.edge_node_id) return null;
-    const node = nodes.find(n => n.id === formData.edge_node_id);
+    const node = nodes.find(n => String(n.id) === String(formData.edge_node_id));
     const ids = Array.isArray(node?.bound_camera_ids) ? node.bound_camera_ids : [];
     return ids;
   };
@@ -909,6 +909,8 @@ function Tasks() {
             <MenuItem value="waiting">⏳ 等待节点上线 (Waiting)</MenuItem>
             <MenuItem value="starting">🟡 启动中 (Starting)</MenuItem>
             <MenuItem value="running">🟢 运行中 (Running)</MenuItem>
+            <MenuItem value="error">⚠️ 出错 (Error)</MenuItem>
+            <MenuItem value="failed">⚠️ 启动失败 (Failed)</MenuItem>
           </Select>
 
           <Select
@@ -985,7 +987,19 @@ function Tasks() {
                       );
                     })()}
                   </TableCell>
-                  <TableCell>{taskStatusLabel(task.status)}</TableCell>
+                  <TableCell>
+                    <Typography variant="body2">{taskStatusLabel(task.status)}</Typography>
+                    {task.status_message && ['stopped', 'error', 'failed'].includes(task.status) && (
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        display="block"
+                        sx={{ maxWidth: 240, whiteSpace: 'normal' }}
+                      >
+                        停止原因：{task.status_message}
+                      </Typography>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleEdit(task)}>
                       <Edit />
@@ -1057,8 +1071,17 @@ function Tasks() {
             <Grid item xs={12} md={6}>
               {(() => {
                 const ids = getNodeBoundCameraIds();
-                if (!ids || ids.length === 0) return null;
-                const nodeName = nodes.find(n => n.id === formData.edge_node_id)?.name || '该节点';
+                if (!ids) return null;
+                const nodeName = nodes.find(
+                  n => String(n.id) === String(formData.edge_node_id),
+                )?.name || '该节点';
+                if (ids.length === 0) {
+                  return (
+                    <Alert severity="warning" sx={{ mb: 1 }}>
+                      {nodeName}尚未绑定视频源，请先在节点管理中绑定视频源。
+                    </Alert>
+                  );
+                }
                 return (
                   <Alert severity="info" sx={{ mb: 1 }}>
                     {nodeName} 已绑定 {ids.length} 个可用视频源；此处默认仅展示这些视频源（你仍可切换节点来改变范围）。
@@ -1076,8 +1099,8 @@ function Tasks() {
                 <MenuItem value="">{formData.edge_node_id ? '选择视频源' : '请先选择运算节点'}</MenuItem>
                 {(() => {
                   const boundIds = getNodeBoundCameraIds();
-                  const filtered = Array.isArray(boundIds) && boundIds.length > 0
-                    ? cameras.filter(c => boundIds.includes(c.id))
+                  const filtered = Array.isArray(boundIds)
+                    ? cameras.filter(c => boundIds.some(id => String(id) === String(c.id)))
                     : cameras;
                   return filtered.map(camera => (
                     <MenuItem key={camera.id} value={camera.id}>

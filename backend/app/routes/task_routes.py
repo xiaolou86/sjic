@@ -3,7 +3,7 @@
 """
 from flask import Blueprint, jsonify, request, current_app
 from app.extensions import db
-from app.models import Task, Algorithm
+from app.models import Task, Algorithm, EdgeNode
 from app.middleware.auth import token_required
 from app.middleware.license_guard import REASON_MESSAGES
 from app.utils.calibration import get_calibration_image
@@ -31,6 +31,38 @@ def _normalize_binding_ids(data):
     for key in ('algorithm_id', 'od_algorithm_id', 'pose_algorithm_id'):
         if key in data:
             data[key] = _blank_id(data[key])
+
+
+def _validate_node_camera_binding(data, existing=None):
+    node_id = data.get('edge_node_id', existing.edge_node_id if existing else None)
+    camera_id = data.get('cameraId', existing.cameraId if existing else None)
+    if node_id in (None, '') or camera_id in (None, ''):
+        return None
+
+    try:
+        node_id = int(node_id)
+        camera_id = int(camera_id)
+    except (TypeError, ValueError):
+        return jsonify({'error': '节点或视频源编号无效'}), 400
+    if 'edge_node_id' in data:
+        data['edge_node_id'] = node_id
+    if 'cameraId' in data:
+        data['cameraId'] = camera_id
+
+    node = EdgeNode.query.get(node_id)
+    if not node:
+        return jsonify({'error': '所选算力节点不存在'}), 400
+
+    bound_ids = set()
+    if isinstance(node.bound_cameras, list):
+        for value in node.bound_cameras:
+            try:
+                bound_ids.add(int(value))
+            except (TypeError, ValueError):
+                continue
+    if camera_id not in bound_ids:
+        return jsonify({'error': '所选视频源未绑定到该节点，请先在节点管理中绑定'}), 400
+    return None
 
 
 def _check_published_algorithm(algorithm_id, expected_engine=None):
@@ -215,8 +247,10 @@ def create_tasks():
     data.pop('created_at', None)
     data.pop('status', None)
     data.pop('run_status', None)
+    data.pop('status_message', None)
     data.pop('is_scheduled', None)
     data.pop('notificationEnabled', None)
+    data.pop('status_message', None)
 
     # 规范化时段：空串视为未设置
     for key in ('schedule_start', 'schedule_end'):
@@ -228,6 +262,9 @@ def create_tasks():
         data.setdefault('schedule_paused', False)
 
     _normalize_binding_ids(data)
+    node_camera_err = _validate_node_camera_binding(data)
+    if node_camera_err:
+        return node_camera_err
     bind_err = _apply_exam_or_single(data)
     if bind_err:
         current_app.logger.warning(f"Create task rejected: {bind_err[0].get_json()}")
@@ -302,6 +339,9 @@ def update_tasks(task_id):
       task = Task.query.get_or_404(task_id)
 
       _normalize_binding_ids(data)
+      node_camera_err = _validate_node_camera_binding(data, existing=task)
+      if node_camera_err:
+        return node_camera_err
       bind_err = _apply_exam_or_single(data, existing=task)
       if bind_err:
         return bind_err

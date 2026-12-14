@@ -69,9 +69,9 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
   };
 
   const durationLabel = (b) => {
-    if (b.type === 'smart_glasses') return '统计窗口(秒)';
-    if (b.type === 'invigilator_absent') return '判定间隔(秒)';
-    return '持续时长(秒)';
+    if (b.type === 'smart_glasses') return '检测时长(秒)';
+    if (b.type === 'invigilator_absent') return '判定时长(秒)';
+    return '判定时长(秒)';
   };
 
   return (
@@ -79,7 +79,7 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
       <Grid item xs={12}>
         <Typography variant="subtitle2" gutterBottom>姿态行为 / 场景</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          可添加多个场景。每个场景可单独画检测区域，不画则使用整个画面。场景时段、置信度优先于任务。人员倒地请用目标检测。智能手表请在混合任务的融合场景里添加。手指屏幕只报站立，长时间不看屏幕只报非站立。考台旁站人那套成立时不报不看屏幕；人框够高且脚在身体下方时也不报。考台旁站人要有骨骼点，人框高宽比达标，且至少一条腿的膝角和上下身夹角都伸直，同一人几乎不动达到持续时长记为辅助作弊。
+          可添加多个场景，并分别设置检测区域、时段和参数。人员倒地请使用目标检测，智能手表请在混合任务的融合场景中添加。
         </Typography>
       </Grid>
 
@@ -164,7 +164,7 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="偏航阈值(°)"
+                    label="方向变化阈值(°)"
                     value={b.yaw_degrees ?? 25}
                     onChange={(e) => patchBehavior(index, { yaw_degrees: parseFloat(e.target.value) })}
                     inputProps={{ min: 1, step: 1 }}
@@ -177,7 +177,7 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="低头俯仰(°)"
+                    label="姿态判断阈值(°)"
                     value={b.pitch_degrees ?? 30}
                     onChange={(e) => patchBehavior(index, { pitch_degrees: parseFloat(e.target.value) })}
                     inputProps={{ min: 1, step: 1 }}
@@ -190,7 +190,7 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="最少触碰次数"
+                    label="触发次数"
                     value={b.min_touches ?? 3}
                     onChange={(e) => patchBehavior(index, { min_touches: parseInt(e.target.value, 10) })}
                     inputProps={{ min: 2, step: 1 }}
@@ -203,11 +203,10 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="耳旁距离阈值"
+                    label="识别范围"
                     value={b.ear_dist_ratio ?? 0.28}
                     onChange={(e) => patchBehavior(index, { ear_dist_ratio: parseFloat(e.target.value) })}
                     inputProps={{ min: 0.05, max: 1, step: 0.01 }}
-                    helperText="相对肩宽，越小越要贴近耳朵"
                   />
                 </Grid>
               )}
@@ -230,11 +229,10 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="站立长高比"
+                    label="站立判断阈值"
                     value={b.min_height_width ?? 1.6}
                     onChange={(e) => patchBehavior(index, { min_height_width: parseFloat(e.target.value) })}
                     inputProps={{ min: 0.5, step: 0.05 }}
-                    helperText="框高/框宽。先过这道线，再看腿是否伸直"
                   />
                 </Grid>
               )}
@@ -244,11 +242,10 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="膝角(°)"
+                    label="角度参数 2 (°)"
                     value={b.min_knee_degrees ?? 150}
                     onChange={(e) => patchBehavior(index, { min_knee_degrees: parseFloat(e.target.value) })}
                     inputProps={{ min: 90, max: 179, step: 1 }}
-                    helperText="大腿与小腿的夹角，至少一条腿达到才算站着"
                   />
                 </Grid>
               )}
@@ -258,11 +255,10 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="上下身夹角(°)"
+                    label="角度参数 1 (°)"
                     value={b.min_hip_degrees ?? 140}
                     onChange={(e) => patchBehavior(index, { min_hip_degrees: parseFloat(e.target.value) })}
                     inputProps={{ min: 90, max: 179, step: 1 }}
-                    helperText="肩-髋与髋-膝的夹角。坐着伸腿时膝可以是直的，但这里会弯"
                   />
                 </Grid>
               )}
@@ -272,11 +268,10 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="静止范围"
+                    label="稳定范围"
                     value={b.max_move_ratio ?? 1}
                     onChange={(e) => patchBehavior(index, { max_move_ratio: parseFloat(e.target.value) })}
                     inputProps={{ min: 0.1, step: 0.1 }}
-                    helperText="相对框宽，人走远超过这个倍数就重新计时"
                   />
                 </Grid>
               )}
@@ -286,11 +281,10 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="静止范围"
+                    label="稳定范围"
                     value={b.max_move_ratio ?? 1}
                     onChange={(e) => patchBehavior(index, { max_move_ratio: parseFloat(e.target.value) })}
                     inputProps={{ min: 0.1, step: 0.1 }}
-                    helperText="相对肩宽。走远超过这个倍数就重新计时，路过摆臂不算指屏"
                   />
                 </Grid>
               )}
@@ -374,7 +368,7 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
               <MenuItem value="">从场景预设添加…</MenuItem>
               {scenePresets.map((p) => (
                 <MenuItem key={p.id} value={p.id}>
-                  {p.name}（{p.type}）
+                  {p.name}
                 </MenuItem>
               ))}
             </Select>

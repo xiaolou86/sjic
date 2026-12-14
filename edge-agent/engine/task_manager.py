@@ -260,7 +260,8 @@ class TaskManager:
             )
 
             logger.info(f"Task {task_id} Inference Loop Stopped gracefully.")
-            self._report_status(task_id, "stopped", "Task stopped by command")
+            stop_message = '收到停止指令' if stop_event.is_set() else '检测流程已结束'
+            self._report_status(task_id, "stopped", stop_message)
         except Exception as e:
             logger.error(f"Task {task_id} failed: {str(e)}")
             self._report_status(task_id, "error", str(e))

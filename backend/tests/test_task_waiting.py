@@ -10,7 +10,8 @@ from flask import Flask
 from sqlalchemy.pool import StaticPool
 
 from app.extensions import db
-from app.models import EdgeNode, Task
+from app.models import Alert, Camera, EdgeNode, Task
+from app.routes.task_routes import _validate_node_camera_binding
 from app.services.detector import DetectorService
 from app.services.mqtt_service import MqttService
 from app.services.task_scheduler import _is_running_status
@@ -106,6 +107,50 @@ class TestTaskWaiting(unittest.TestCase):
         task = Task.query.get(task.id)
         self.assertEqual(task.status, 'stopped')
         self.assertEqual(task.run_status, 'stopped')
+        self.assertEqual(task.status_message, 'License invalid')
+
+    def test_unbound_camera_is_rejected_for_node(self):
+        node = self._node()
+        camera = Camera(name='未绑定源', url='rtsp://example/stream')
+        db.session.add(camera)
+        db.session.commit()
+
+        result = _validate_node_camera_binding({
+            'edge_node_id': node.id,
+            'cameraId': camera.id,
+        })
+        self.assertIsNotNone(result)
+        self.assertEqual(result[0].get_json()['error'], '所选视频源未绑定到该节点，请先在节点管理中绑定')
+
+        node.bound_cameras = [camera.id]
+        db.session.commit()
+        self.assertIsNone(_validate_node_camera_binding({
+            'edge_node_id': node.id,
+            'cameraId': camera.id,
+        }))
+
+    def test_task_status_message_is_persisted(self):
+        node = self._node()
+        task = self._task(node, status='running')
+        service = MqttService()
+        service.app = self.app
+        service._handle_task_status({
+            'task_id': task.id,
+            'status': 'error',
+            'message': '视频源连接失败',
+        })
+
+        refreshed = Task.query.get(task.id)
+        self.assertEqual(refreshed.status, 'error')
+        self.assertEqual(refreshed.status_message, '视频源连接失败')
+
+    def test_alert_serializes_node_name(self):
+        node = self._node()
+        task = self._task(node)
+        alert = Alert(alert_type='phone', task_id=task.id)
+        db.session.add(alert)
+        db.session.commit()
+        self.assertEqual(Alert.query.get(alert.id).to_dict()['node_name'], node.name)
 
 
 if __name__ == '__main__':

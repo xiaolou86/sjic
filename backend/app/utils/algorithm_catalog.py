@@ -10,7 +10,7 @@ ENGINES = {
     'object_detection': {
         'label': '目标检测',
         'needs_model': True,
-        'description': '识别手机、帽子、眼镜、手表、火情、烟雾、人员倒地、摄像头遮挡等',
+        'description': '识别手机、帽子、翻书、东张西望、传递纸条、眼镜、手表、火情、烟雾、人员倒地等',
     },
     'pose_behavior': {
         'label': '姿态行为检测',
@@ -93,6 +93,39 @@ OD_SCENE_PRESETS = [
         },
     },
     {
+        'id': 'booknotes',
+        'type': 'presence',
+        'name': '识别翻书',
+        'description': '检测到翻书行为时告警',
+        'defaults': {
+            'alert_type': 'booknotes',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'turnhead',
+        'type': 'presence',
+        'name': '识别东张西望',
+        'description': '检测到东张西望行为时告警',
+        'defaults': {
+            'alert_type': 'turnhead',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'passnotes',
+        'type': 'presence',
+        'name': '识别传递纸条',
+        'description': '检测到传递纸条行为时告警',
+        'defaults': {
+            'alert_type': 'passnotes',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
         'id': 'glasses_detect',
         'type': 'presence',
         'name': '识别眼镜',
@@ -165,18 +198,6 @@ OD_SCENE_PRESETS = [
 ]
 
 POSE_SCENE_PRESETS = [
-    {
-        'id': 'not_looking_screen',
-        'type': 'gaze_away',
-        'name': '长时间不看屏幕',
-        'description': '只报非站立。考台旁站人那套成立时不报；人框高宽比达标且脚在身体下方时也不报。坐着把腿伸向前方仍会报。后上方和侧上方鼻、双眼、双耳五个点置信度都至少 0.5 算转头；前上方和正上方是明显抬头或左右张望，低头看屏幕不算',
-        'defaults': {
-            'seconds': 15,
-            'yaw_degrees': 25,
-            'alert_type': 'gaze_away',
-            'enabled': True,
-        },
-    },
     {
         'id': 'head_down',
         'type': 'head_down',
@@ -331,7 +352,7 @@ PRODUCT_ALGORITHMS = [
         'type': 'object_detection',
         'engine': 'object_detection',
         'name': '目标检测',
-        'description': '手机、帽子、眼镜、手表、火情、烟雾、人员倒地、摄像头遮挡等',
+        'description': '手机、帽子、翻书、东张西望、传递纸条、眼镜、手表、火情、烟雾、人员倒地等',
         'category': 'exam',
         'parameter_schema': _od_schema(),
     },

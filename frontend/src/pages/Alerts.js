@@ -365,6 +365,7 @@ function Alerts() {
     setPreview({
       url: getImageUrl(alert.image_url),
       camera_name: alert.camera_name || '未知摄像头',
+      node_name: alert.node_name || '未知节点',
       alert_type: alert.alert_type_label || alert.alert_type || '',
       message: alert.message || '',
       timestamp: alert.timestamp,
@@ -413,7 +414,7 @@ function Alerts() {
               <TextField
                 size="small"
                 label="关键字"
-                placeholder="视频源 / 场景 / 说明"
+                placeholder="节点 / 视频源 / 场景 / 说明"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
@@ -500,6 +501,7 @@ function Alerts() {
                     <TableCell sx={{ width: 64 }}>序号</TableCell>
                     <TableCell>时间</TableCell>
                     <TableCell>视频源</TableCell>
+                    <TableCell>节点</TableCell>
                     <TableCell>场景</TableCell>
                     <TableCell>说明</TableCell>
                     <TableCell>置信度</TableCell>
@@ -522,6 +524,7 @@ function Alerts() {
                       <TableCell>{page * rowsPerPage + index + 1}</TableCell>
                       <TableCell>{new Date(alert.timestamp).toLocaleString()}</TableCell>
                       <TableCell>{alert.camera_name}</TableCell>
+                      <TableCell>{alert.node_name || '-'}</TableCell>
                       <TableCell>{alert.alert_type_label || alert.alert_type}</TableCell>
                       <TableCell sx={{ maxWidth: 240, whiteSpace: 'normal' }}>
                         {alert.message || '-'}
@@ -593,7 +596,7 @@ function Alerts() {
                   ))}
                   {alerts.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={10} align="center">
+                      <TableCell colSpan={11} align="center">
                         <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
                           暂无告警记录
                         </Typography>
@@ -614,6 +617,7 @@ function Alerts() {
         <DialogTitle>
           {preview?.camera_name || '告警图片'}
           {preview?.alert_type ? ` · ${preview.alert_type}` : ''}
+          {preview?.node_name ? ` · ${preview.node_name}` : ''}
           {preview?.timestamp ? (
             <Typography variant="body2" color="text.secondary" component="div" sx={{ mt: 0.5 }}>
               {new Date(preview.timestamp).toLocaleString()}
