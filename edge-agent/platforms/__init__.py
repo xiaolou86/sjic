@@ -13,7 +13,7 @@ from collections import deque
 
 logger = logging.getLogger('platforms')
 
-GPU_AVG_WINDOW_SEC = 30
+GPU_AVG_WINDOW_SEC = 60
 GPU_SAMPLE_INTERVAL_SEC = 1.0
 
 _gpu_samples = deque()

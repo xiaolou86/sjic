@@ -25,13 +25,19 @@ class SmartWatchSceneTest(unittest.TestCase):
         self.assertEqual(preset['defaults']['alert_type'], 'smart_watch')
         self.assertEqual(catalog.alert_type_labels()['smart_watch'], '智能手表作弊检测')
 
-    def test_pose_catalog_does_not_include_fusion_scenes(self):
-        ids = [item['id'] for item in catalog.POSE_SCENE_PRESETS]
+    def test_pose_catalog_restores_gaze_scene_as_look_around(self):
+        presets = {item['id']: item for item in catalog.POSE_SCENE_PRESETS}
+        ids = list(presets)
         self.assertNotIn('smart_watch', ids)
         self.assertNotIn('smart_glasses', ids)
         self.assertNotIn('chin_rest', ids)
         self.assertNotIn('look_aside', ids)
-        self.assertNotIn('not_looking_screen', ids)
+        gaze_scene = presets['not_looking_screen']
+        self.assertEqual(gaze_scene['type'], 'gaze_away')
+        self.assertEqual(gaze_scene['name'], '东张西望')
+        self.assertEqual(gaze_scene['defaults']['seconds'], 15)
+        self.assertEqual(gaze_scene['defaults']['yaw_degrees'], 25)
+        self.assertEqual(gaze_scene['defaults']['alert_type'], 'gaze_away')
         self.assertEqual(catalog.alert_type_labels()['smart_watch'], '智能手表作弊检测')
 
     def test_new_detection_scene_presets_have_labels(self):
@@ -46,6 +52,27 @@ class SmartWatchSceneTest(unittest.TestCase):
                 self.assertEqual(presets[scene_id]['name'], name)
                 self.assertEqual(presets[scene_id]['defaults']['alert_type'], scene_id)
                 self.assertEqual(catalog.alert_type_labels()[scene_id], name)
+
+    def test_additional_detection_classes_have_chinese_labels(self):
+        presets = {item['id']: item for item in catalog.OD_SCENE_PRESETS}
+        expected = {
+            'using_phone': '使用手机',
+            'bend': '弯腰',
+            'book': '书',
+            'bow_head': '低头',
+            'hand-raising': '举手',
+            'raise_head': '抬头',
+            'reading': '阅读',
+            'sleep': '睡觉',
+            'turn_head': '转头',
+            'upright': '坐姿端正',
+            'writing': '书写',
+        }
+        for class_name, scene_name in expected.items():
+            with self.subTest(class_name=class_name):
+                self.assertEqual(presets[class_name]['name'], scene_name)
+                self.assertEqual(presets[class_name]['defaults']['alert_type'], class_name)
+                self.assertEqual(catalog.alert_type_labels()[class_name], scene_name)
 
     def test_watch_fusion_needs_both_models_and_class(self):
         params = {'fusions': [{'type': 'smart_watch', 'class_ids': [4], 'enabled': True}]}

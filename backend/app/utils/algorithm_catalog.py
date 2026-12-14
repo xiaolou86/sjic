@@ -82,6 +82,127 @@ OD_SCENE_PRESETS = [
         },
     },
     {
+        'id': 'using_phone',
+        'type': 'presence',
+        'name': '使用手机',
+        'description': '检测到使用手机时告警',
+        'defaults': {
+            'alert_type': 'using_phone',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'bend',
+        'type': 'presence',
+        'name': '弯腰',
+        'description': '检测到弯腰时告警',
+        'defaults': {
+            'alert_type': 'bend',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'book',
+        'type': 'presence',
+        'name': '书',
+        'description': '检测到书时告警',
+        'defaults': {
+            'alert_type': 'book',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'bow_head',
+        'type': 'presence',
+        'name': '低头',
+        'description': '检测到低头时告警',
+        'defaults': {
+            'alert_type': 'bow_head',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'hand-raising',
+        'type': 'presence',
+        'name': '举手',
+        'description': '检测到举手时告警',
+        'defaults': {
+            'alert_type': 'hand-raising',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'raise_head',
+        'type': 'presence',
+        'name': '抬头',
+        'description': '检测到抬头时告警',
+        'defaults': {
+            'alert_type': 'raise_head',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'reading',
+        'type': 'presence',
+        'name': '阅读',
+        'description': '检测到阅读时告警',
+        'defaults': {
+            'alert_type': 'reading',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'sleep',
+        'type': 'presence',
+        'name': '睡觉',
+        'description': '检测到睡觉时告警',
+        'defaults': {
+            'alert_type': 'sleep',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'turn_head',
+        'type': 'presence',
+        'name': '转头',
+        'description': '检测到转头时告警',
+        'defaults': {
+            'alert_type': 'turn_head',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'upright',
+        'type': 'presence',
+        'name': '坐姿端正',
+        'description': '检测到坐姿端正时告警',
+        'defaults': {
+            'alert_type': 'upright',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
+        'id': 'writing',
+        'type': 'presence',
+        'name': '书写',
+        'description': '检测到书写时告警',
+        'defaults': {
+            'alert_type': 'writing',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
         'id': 'hat_detect',
         'type': 'presence',
         'name': '识别戴帽',
@@ -198,6 +319,18 @@ OD_SCENE_PRESETS = [
 ]
 
 POSE_SCENE_PRESETS = [
+    {
+        'id': 'not_looking_screen',
+        'type': 'gaze_away',
+        'name': '东张西望',
+        'description': '只报非站立。考台旁站人那套成立时不报；人框高宽比达标且脚在身体下方时也不报。坐着把腿伸向前方仍会报。后上方和侧上方鼻、双眼、双耳五个点置信度都至少 0.5 算转头；前上方和正上方是明显抬头或左右张望，低头看屏幕不算',
+        'defaults': {
+            'seconds': 15,
+            'yaw_degrees': 25,
+            'alert_type': 'gaze_away',
+            'enabled': True,
+        },
+    },
     {
         'id': 'head_down',
         'type': 'head_down',
