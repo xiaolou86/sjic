@@ -31,6 +31,10 @@ function normalizeLabelmap(raw) {
   return [];
 }
 
+function normalizeSceneLabel(value) {
+  return String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+}
+
 function labelsForScenes(labelmap, allowedIds) {
   const all = normalizeLabelmap(labelmap);
   const selected = (Array.isArray(allowedIds) ? allowedIds : [])
@@ -52,8 +56,16 @@ function DetectionRulesEditor({ cameraId, algorithm, algorithmParameters, onChan
     // 目录是当前场景。算法上留下的旧预设（已下线场景）不再出现在添加列表里。
     const list = catalog.length > 0 ? catalog : schema;
     const excluded = new Set(excludePresetIds || []);
-    return list.filter((item) => item && !excluded.has(item.id) && !excluded.has(item.type));
-  }, [algorithm, catalogPresets, excludePresetIds]);
+    const labels = labelsForScenes(labelmap, algorithm?.labels);
+    const availableLabels = new Set(labels.map((label) => normalizeSceneLabel(label.name)).filter(Boolean));
+    const canFilterByLabels = availableLabels.size > 0
+      && normalizeLabelmap(labelmap).some((label) => String(label.name || '').trim());
+    return list.filter((item) => {
+      if (!item || excluded.has(item.id) || excluded.has(item.type)) return false;
+      if (!canFilterByLabels || !Array.isArray(item.model_labels) || item.model_labels.length === 0) return true;
+      return item.model_labels.some((name) => availableLabels.has(normalizeSceneLabel(name)));
+    });
+  }, [algorithm, catalogPresets, excludePresetIds, labelmap]);
 
   const rules = Array.isArray(algorithmParameters?.rules) ? algorithmParameters.rules : [];
   const labels = useMemo(

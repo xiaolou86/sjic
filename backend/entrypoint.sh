@@ -14,6 +14,9 @@ if [ -d /app/models ]; then
 fi
 
 echo "[INIT] Mosquitto started on port 38883. Starting Flask application..."
+echo "[INIT] Applying database migrations..."
+python -c "import migrate_entry; migrate_entry.main()"
+
 if [ -f /app/run.pyc ]; then
   exec python /app/run.pyc
 fi

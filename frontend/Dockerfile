@@ -18,6 +18,7 @@ RUN npm run build
 FROM nginx:1.25-alpine
 
 ENV TZ=Asia/Shanghai
+ENV BACKEND_HOST=backend
 RUN apk add --no-cache tzdata
 
 # 拷贝打包好的静态文件到 Nginx 根目录

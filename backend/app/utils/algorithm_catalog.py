@@ -72,6 +72,7 @@ CAMERA_MOUNT_POSITIONS = [
 OD_SCENE_PRESETS = [
     {
         'id': 'phone_detect',
+        'model_labels': ['phone'],
         'type': 'presence',
         'name': '识别手机',
         'description': '出现手机即告警（需模型含 phone 类）',
@@ -83,6 +84,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'using_phone',
+        'model_labels': ['phone'],
         'type': 'presence',
         'name': '使用手机',
         'description': '检测到使用手机时告警',
@@ -94,6 +96,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'bend',
+        'model_labels': ['bend'],
         'type': 'presence',
         'name': '弯腰',
         'description': '检测到弯腰时告警',
@@ -105,6 +108,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'book',
+        'model_labels': ['book'],
         'type': 'presence',
         'name': '书',
         'description': '检测到书时告警',
@@ -116,6 +120,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'bow_head',
+        'model_labels': ['bow_head'],
         'type': 'presence',
         'name': '低头',
         'description': '检测到低头时告警',
@@ -127,6 +132,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'hand-raising',
+        'model_labels': ['hand-raising'],
         'type': 'presence',
         'name': '举手',
         'description': '检测到举手时告警',
@@ -138,6 +144,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'raise_head',
+        'model_labels': ['raise_head'],
         'type': 'presence',
         'name': '抬头',
         'description': '检测到抬头时告警',
@@ -149,6 +156,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'reading',
+        'model_labels': ['reading'],
         'type': 'presence',
         'name': '阅读',
         'description': '检测到阅读时告警',
@@ -160,6 +168,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'sleep',
+        'model_labels': ['sleep'],
         'type': 'presence',
         'name': '睡觉',
         'description': '检测到睡觉时告警',
@@ -171,6 +180,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'turn_head',
+        'model_labels': ['turn_head'],
         'type': 'presence',
         'name': '转头',
         'description': '检测到转头时告警',
@@ -182,6 +192,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'upright',
+        'model_labels': ['upright'],
         'type': 'presence',
         'name': '坐姿端正',
         'description': '检测到坐姿端正时告警',
@@ -193,6 +204,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'writing',
+        'model_labels': ['writing'],
         'type': 'presence',
         'name': '书写',
         'description': '检测到书写时告警',
@@ -204,6 +216,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'hat_detect',
+        'model_labels': ['hat'],
         'type': 'presence',
         'name': '识别戴帽',
         'description': '出现帽子即告警（需模型含 hat 类）',
@@ -215,6 +228,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'booknotes',
+        'model_labels': ['booknotes'],
         'type': 'presence',
         'name': '识别翻书',
         'description': '检测到翻书行为时告警',
@@ -226,6 +240,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'turnhead',
+        'model_labels': ['turnhead'],
         'type': 'presence',
         'name': '识别东张西望',
         'description': '检测到东张西望行为时告警',
@@ -237,6 +252,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'passnotes',
+        'model_labels': ['passnotes'],
         'type': 'presence',
         'name': '识别传递纸条',
         'description': '检测到传递纸条行为时告警',
@@ -248,6 +264,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'glasses_detect',
+        'model_labels': ['glasses'],
         'type': 'presence',
         'name': '识别眼镜',
         'description': '出现眼镜即告警。拍摄题目请用混合任务里的融合场景',
@@ -259,6 +276,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'watch_detect',
+        'model_labels': ['watch'],
         'type': 'presence',
         'name': '识别手表',
         'description': '出现手表即告警。点击手表请用混合任务里的融合场景',
@@ -270,6 +288,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'fire_detect',
+        'model_labels': ['fire'],
         'type': 'presence',
         'name': '识别火情',
         'description': '出现火焰即告警',
@@ -281,6 +300,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'smoke_detect',
+        'model_labels': ['smoking', 'smoke'],
         'type': 'presence',
         'name': '识别烟雾',
         'description': '出现烟雾即告警',
@@ -292,6 +312,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'person_fall',
+        'model_labels': ['fall', 'person_fall'],
         'type': 'presence',
         'name': '人员倒地',
         'description': '人员倒地',

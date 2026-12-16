@@ -249,6 +249,25 @@ class DetectionSceneClassTest(unittest.TestCase):
         self.assertEqual(labels['fire_detect'], '识别火情')
         self.assertEqual(labels['smoke_detect'], '识别烟雾')
 
+    def test_detection_scenes_declare_compatible_model_labels(self):
+        presets = {item['id']: item for item in catalog.OD_SCENE_PRESETS}
+        expected = {
+            'fire_detect': ['fire'],
+            'smoke_detect': ['smoking', 'smoke'],
+            'person_fall': ['fall', 'person_fall'],
+            'hat_detect': ['hat'],
+            'phone_detect': ['phone'],
+            'glasses_detect': ['glasses'],
+            'watch_detect': ['watch'],
+            'booknotes': ['booknotes'],
+            'turnhead': ['turnhead'],
+            'passnotes': ['passnotes'],
+        }
+        for scene_id, model_labels in expected.items():
+            with self.subTest(scene_id=scene_id):
+                self.assertEqual(presets[scene_id]['model_labels'], model_labels)
+        self.assertNotIn('model_labels', presets['camera_occlusion'])
+
     def test_scene_class_must_stay_inside_algorithm_labels(self):
         params = {'rules': [{'name': '识别手机', 'enabled': True, 'class_ids': [1]}]}
         self.assertEqual(
