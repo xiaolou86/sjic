@@ -55,17 +55,6 @@ verify_edge_tar() {
   esac
 }
 
-record_sha256() {
-  local dest="$1"
-  local dir name
-  dir="$(dirname "$dest")"
-  name="$(basename "$dest")"
-  (
-    cd "$dir"
-    sha256sum "$name" | tee "$name.sha256"
-  )
-}
-
 read_package() {
   local path="$1"
   local component="$2"
@@ -115,8 +104,8 @@ export_platform() {
   copy_lf "$REPO/deploy/platform/sjic-updater.service" "$folder/updater/sjic-updater.service"
   copy_lf "$REPO/deploy/platform/docker-compose.yml" "$folder/updater/docker-compose.yml"
   printf '%s\n' "$VERSION" > "$folder/VERSION"
+  rm -f "$REPO/dist/sjic-platform-setup-${VERSION}.tar.gz.sha256"
   archive_dir "$folder" "$REPO/dist/sjic-platform-setup-${VERSION}.tar.gz"
-  record_sha256 "$REPO/dist/sjic-platform-setup-${VERSION}.tar.gz"
   rm -rf "$folder"
 }
 
@@ -153,8 +142,8 @@ export_edge() {
   copy_lf "$REPO/edge-agent/deploy/docker-compose.yml" "$folder/updater/docker-compose.yml"
   copy_lf "$REPO/deploy/platform/docker-compose.yml" "$folder/updater/platform-docker-compose.yml"
   printf '%s\n' "$VERSION" > "$folder/VERSION"
+  rm -f "$REPO/dist/sjic-edge-setup-${VERSION}.tar.gz.sha256"
   archive_dir "$folder" "$REPO/dist/sjic-edge-setup-${VERSION}.tar.gz"
-  record_sha256 "$REPO/dist/sjic-edge-setup-${VERSION}.tar.gz"
   rm -rf "$folder"
   if [ "$(readlink -f "$image_src")" != "$(readlink -f "$image_dest")" ]; then
     echo "moving edge image from $image_src to $image_dest (no compression)..."
