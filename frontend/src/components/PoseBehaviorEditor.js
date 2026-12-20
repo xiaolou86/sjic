@@ -242,7 +242,7 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="角度参数 2 (°)"
+                    label="膝角：髋-膝-踝 (°)"
                     value={b.min_knee_degrees ?? 150}
                     onChange={(e) => patchBehavior(index, { min_knee_degrees: parseFloat(e.target.value) })}
                     inputProps={{ min: 90, max: 179, step: 1 }}
@@ -255,7 +255,7 @@ function PoseBehaviorEditor({ algorithm, algorithmParameters, onChange, catalogP
                     fullWidth
                     size="small"
                     type="number"
-                    label="角度参数 1 (°)"
+                    label="上下身角：肩-髋-膝 (°)"
                     value={b.min_hip_degrees ?? 140}
                     onChange={(e) => patchBehavior(index, { min_hip_degrees: parseFloat(e.target.value) })}
                     inputProps={{ min: 90, max: 179, step: 1 }}

@@ -27,6 +27,18 @@ def _blank_id(value):
         return value
 
 
+def _normalize_task_confidence(data, default_if_missing=False):
+    if 'confidence' not in data:
+        if default_if_missing:
+            data['confidence'] = 0.5
+        return
+    try:
+        confidence = float(data['confidence'])
+    except (TypeError, ValueError):
+        confidence = 0.5
+    data['confidence'] = 0.5 if confidence <= 0.2 else confidence
+
+
 def _normalize_binding_ids(data):
     for key in ('algorithm_id', 'od_algorithm_id', 'pose_algorithm_id'):
         if key in data:
@@ -261,6 +273,7 @@ def create_tasks():
     if data.get('schedule_start') and data.get('schedule_end'):
         data.setdefault('schedule_paused', False)
 
+    _normalize_task_confidence(data, default_if_missing=True)
     _normalize_binding_ids(data)
     node_camera_err = _validate_node_camera_binding(data)
     if node_camera_err:
@@ -338,6 +351,7 @@ def update_tasks(task_id):
 
       task = Task.query.get_or_404(task_id)
 
+      _normalize_task_confidence(data)
       _normalize_binding_ids(data)
       node_camera_err = _validate_node_camera_binding(data, existing=task)
       if node_camera_err:

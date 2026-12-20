@@ -135,7 +135,7 @@ class DetectorService:
                     "labelmap": model.labelmap if model else None,
                 },
                 "parameters": {
-                    "confidence": task.confidence,
+                    "confidence": task.effective_confidence(),
                     "alertThreshold": task.alertThreshold,
                     "algorithm_parameters": task.algorithm_parameters,
                     # 服务商在算法实例上配置的推理帧率（客户任务不可改）
@@ -259,7 +259,7 @@ class DetectorService:
                 },
                 "models": models,
                 "parameters": {
-                    "confidence": task.confidence,
+                    "confidence": task.effective_confidence(),
                     "alertThreshold": task.alertThreshold,
                     "algorithm_parameters": task.algorithm_parameters,
                     "inferFps": min(fps_values) if fps_values else 5,

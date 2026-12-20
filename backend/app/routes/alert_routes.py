@@ -531,7 +531,7 @@ def export_alerts():
             csv_buf = io.StringIO()
             writer = csv.writer(csv_buf)
             writer.writerow([
-                'id', 'timestamp', 'camera_id', 'camera_name', 'node_name',
+                'id', 'timestamp', 'camera_id', 'camera_name', 'node_name', 'task_name',
                 'alert_type', 'alert_type_label', 'message', 'confidence',
                 'review_status', 'reviewed_by', 'reviewed_at', 'review_note',
                 'image_file', 'raw_image_file'
@@ -559,6 +559,7 @@ def export_alerts():
                     alert.camera_id,
                     camera_name,
                     alert.to_dict().get('node_name') or '',
+                    alert.to_dict().get('task_name') or '',
                     alert.alert_type or '',
                     label_for_alert_type(alert.alert_type),
                     alert.message or '',

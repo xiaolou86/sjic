@@ -502,6 +502,7 @@ function Alerts() {
                     <TableCell>时间</TableCell>
                     <TableCell>视频源</TableCell>
                     <TableCell>节点</TableCell>
+                    <TableCell>任务名称</TableCell>
                     <TableCell>场景</TableCell>
                     <TableCell>说明</TableCell>
                     <TableCell>置信度</TableCell>
@@ -525,6 +526,7 @@ function Alerts() {
                       <TableCell>{new Date(alert.timestamp).toLocaleString()}</TableCell>
                       <TableCell>{alert.camera_name}</TableCell>
                       <TableCell>{alert.node_name || '-'}</TableCell>
+                      <TableCell>{alert.task_name || '-'}</TableCell>
                       <TableCell>{alert.alert_type_label || alert.alert_type}</TableCell>
                       <TableCell sx={{ maxWidth: 240, whiteSpace: 'normal' }}>
                         {alert.message || '-'}

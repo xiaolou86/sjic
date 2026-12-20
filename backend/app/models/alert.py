@@ -45,6 +45,7 @@ class Alert(db.Model):
                 or (self.task.edge_node.name if self.task and self.task.edge_node else None)
             ),
             'task_id': self.task_id,
+            'task_name': self.task.name if self.task else None,
             'algorithm_id': self.algorithm_id,
             'alert_type': self.alert_type,
             'confidence': self.confidence,

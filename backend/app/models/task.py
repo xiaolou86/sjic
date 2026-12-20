@@ -43,7 +43,7 @@ class Task(db.Model):
         return {
             'id': self.id,
             'name': self.name,
-            'confidence': self.confidence,
+            'confidence': self.effective_confidence(),
             'alertThreshold': self.alertThreshold,
             'cameraId': self.cameraId,
             'algorithm_id': self.algorithm_id,
@@ -63,6 +63,13 @@ class Task(db.Model):
             'is_scheduled': self.has_schedule(),
             'created_at': self.created_at.isoformat() if self.created_at else None,
         } 
+
+    def effective_confidence(self):
+        try:
+            confidence = float(self.confidence)
+        except (TypeError, ValueError):
+            return 0.5
+        return 0.5 if confidence <= 0.2 else confidence
 
     def save_calibration_image(self):
         """保存标定图像"""
