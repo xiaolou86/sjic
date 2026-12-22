@@ -256,6 +256,7 @@ class DetectionSceneClassTest(unittest.TestCase):
             'smoke_detect': ['smoking', 'smoke'],
             'person_fall': ['fall', 'person_fall'],
             'hat_detect': ['hat'],
+            'nohat_detect': ['nohat'],
             'phone_detect': ['phone'],
             'glasses_detect': ['glasses'],
             'watch_detect': ['watch'],

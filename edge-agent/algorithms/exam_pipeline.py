@@ -174,7 +174,10 @@ class ExamPipelineAlgorithm(BaseAlgorithm):
             scene_rois = behavior_rois(behaviors, transform_roi) if need_pose else {}
 
             labelmap = ((config_dict.get('models') or {}).get('object_detection') or {}).get('labelmap')
-            apply_model_class_ids(rules, fusions, od_runtime, labelmap, logger)
+            apply_model_class_ids(
+                rules, fusions, od_runtime, labelmap, logger,
+                config_dict.get('model_class_scene_map'),
+            )
             infer_classes = []
             for rule in rules:
                 infer_classes.extend(rule.class_ids or [])

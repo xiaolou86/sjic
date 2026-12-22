@@ -10,6 +10,32 @@ platform:
   api_base_url: "http://管理平台IP:38881/api/edge"
   models_base_url: ""
 
+model_class_scene_map:
+  fire: fire_detect
+  smoking: smoke_detect
+  smoke: smoke_detect
+  fall: person_fall
+  person_fall: person_fall
+  hat: hat_detect
+  nohat: nohat_detect
+  phone: phone_detect
+  using_phone: using_phone
+  glasses: glasses_detect
+  watch: watch_detect
+  booknotes: booknotes
+  turnhead: turnhead
+  passnotes: passnotes
+  bend: bend
+  book: book
+  bow_head: bow_head
+  hand-raising: hand-raising
+  raise_head: raise_head
+  reading: reading
+  sleep: sleep
+  turn_head: turn_head
+  upright: upright
+  writing: writing
+
 paths:
   models_dir: "./models"
   alerts_dir: "./alerts"

@@ -1,8 +1,9 @@
-# 安装与升级
+# 打包、安装与升级
 
 客户环境不放源码。
 
-- 第一次安装：[docs/初次打包与部署.md](../docs/初次打包与部署.md)
+- 内部首次打包：[docs/首次打包.md](../docs/首次打包.md)
+- 现场首次安装：[docs/首次部署.md](../docs/首次部署.md)
 - 之后发版本：[docs/后续打包与升级.md](../docs/后续打包与升级.md)
 
 `deploy/platform/install-host.sh` 和 `edge-agent/deploy/install-host.sh` 只给开发机联调，会从当前仓库拷贝代码。客户机器用交付包里的 `install.sh`。

@@ -73,6 +73,17 @@ class AlignClassIdsTest(unittest.TestCase):
         self.assertEqual(spec['class_ids'], [4])
         self.assertFalse(hasattr(rule, '_class_note'))
 
+    def test_configured_scene_mapping_moves_to_model_id(self):
+        aligned, notes = align_class_ids(
+            [7],
+            {7: 'nohat'},
+            {0: 'person', 4: 'nohat'},
+            scene_id='nohat_detect',
+            class_scene_map={'nohat': 'nohat_detect'},
+        )
+        self.assertEqual(aligned, [4])
+        self.assertIn('改到 4', notes[0])
+
     def test_apply_rewrites_rules_and_fusions(self):
         rule = _Rule([9])
         spec = {'id': 'watch', 'type': 'smart_watch', 'class_ids': [8]}

@@ -1,6 +1,6 @@
 #!/bin/bash
 # 开发用 Jetson 联调用，会从当前目录拷贝代码。客户盒子不要执行。
-# 交给运维的安装方式见 docs/初次打包与部署.md。
+# 交给运维的安装方式见 docs/首次部署.md。
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then

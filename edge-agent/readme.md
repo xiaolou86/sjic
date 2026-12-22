@@ -119,7 +119,7 @@ python export.py
 
 基础镜像：`ultralytics/ultralytics:latest-jetson-jetpack6`（`--runtime=nvidia` + `--ipc=host`）。
 
-在开发用的 Jetson 上构建镜像并导出，客户盒子只安装交付包。步骤见 [docs/初次打包与部署.md](../docs/初次打包与部署.md)。
+在开发用的 Jetson 上构建镜像并导出，客户盒子只安装交付包。内部打包见 [docs/首次打包.md](../docs/首次打包.md)，现场安装见 [docs/首次部署.md](../docs/首次部署.md)。
 
 ### x86 / CPU（普通 Linux、openEuler）
 

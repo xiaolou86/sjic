@@ -227,6 +227,18 @@ OD_SCENE_PRESETS = [
         },
     },
     {
+        'id': 'nohat_detect',
+        'model_labels': ['nohat'],
+        'type': 'presence',
+        'name': '识别未戴帽',
+        'description': '检测到未戴帽时告警',
+        'defaults': {
+            'alert_type': 'nohat_detect',
+            'class_ids': [],
+            'enabled': True,
+        },
+    },
+    {
         'id': 'booknotes',
         'model_labels': ['booknotes'],
         'type': 'presence',

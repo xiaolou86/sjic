@@ -179,6 +179,7 @@ class ObjectDetectionAlgorithm(BaseAlgorithm):
                         rules, [], runtime,
                         (config_dict.get('model') or {}).get('labelmap'),
                         logger,
+                        config_dict.get('model_class_scene_map'),
                     )
                     infer_classes = collect_infer_classes()
                     if rules and not infer_classes:
