@@ -32,7 +32,7 @@ function normalizeLabelmap(raw) {
 }
 
 function normalizeSceneLabel(value) {
-  return String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+  return String(value || '').trim().toLowerCase().replace(/\s+/g, '_');
 }
 
 function labelsForScenes(labelmap, allowedIds) {

@@ -44,7 +44,6 @@ class SmartWatchSceneTest(unittest.TestCase):
         presets = {item['id']: item for item in catalog.OD_SCENE_PRESETS}
         expected = {
             'booknotes': '识别翻书',
-            'turnhead': '转头',
             'passnotes': '识别传递纸条',
         }
         for scene_id, name in expected.items():
@@ -64,7 +63,6 @@ class SmartWatchSceneTest(unittest.TestCase):
             'raise_head': '抬头',
             'reading': '阅读',
             'sleep': '睡觉',
-            'turn_head': '转头',
             'upright': '坐姿端正',
             'writing': '书写',
         }
@@ -262,7 +260,7 @@ class DetectionSceneClassTest(unittest.TestCase):
             'glasses_detect': ['glasses'],
             'watch_detect': ['watch'],
             'booknotes': ['booknotes'],
-            'turnhead': ['turnhead'],
+            'turn_head': ['turnhead', 'turn_head'],
             'passnotes': ['passnotes'],
         }
         for scene_id, model_labels in expected.items():

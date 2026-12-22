@@ -180,7 +180,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'turn_head',
-        'model_labels': ['turn_head'],
+        'model_labels': ['turnhead', 'turn_head'],
         'type': 'presence',
         'name': '转头',
         'description': '检测到转头时告警',
@@ -246,18 +246,6 @@ OD_SCENE_PRESETS = [
         'description': '检测到翻书行为时告警',
         'defaults': {
             'alert_type': 'booknotes',
-            'class_ids': [],
-            'enabled': True,
-        },
-    },
-    {
-        'id': 'turnhead',
-        'model_labels': ['turnhead'],
-        'type': 'presence',
-        'name': '转头',
-        'description': '检测到转头时告警',
-        'defaults': {
-            'alert_type': 'turnhead',
             'class_ids': [],
             'enabled': True,
         },

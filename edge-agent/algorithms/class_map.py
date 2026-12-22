@@ -96,7 +96,7 @@ DEFAULT_CLASS_SCENE_MAP = {
     'glasses': 'glasses_detect',
     'watch': 'watch_detect',
     'booknotes': 'booknotes',
-    'turnhead': 'turnhead',
+    'turnhead': 'turn_head',
     'passnotes': 'passnotes',
     'bend': 'bend',
     'book': 'book',
