@@ -73,6 +73,16 @@ class AlignClassIdsTest(unittest.TestCase):
         self.assertEqual(spec['class_ids'], [4])
         self.assertFalse(hasattr(rule, '_class_note'))
 
+    def test_smooking_alias_maps_to_smoke_scene(self):
+        aligned, notes = align_class_ids(
+            [1],
+            {1: 'smooking'},
+            {0: 'person', 1: 'smooking'},
+            scene_id='smoke_detect',
+        )
+        self.assertEqual(aligned, [1])
+        self.assertEqual(notes, [])
+
     def test_configured_scene_mapping_moves_to_model_id(self):
         aligned, notes = align_class_ids(
             [7],

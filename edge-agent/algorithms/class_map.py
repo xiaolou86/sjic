@@ -85,6 +85,7 @@ def _ids(raw_ids):
 DEFAULT_CLASS_SCENE_MAP = {
     'fire': 'fire_detect',
     'smoking': 'smoke_detect',
+    'smooking': 'smoke_detect',
     'smoke': 'smoke_detect',
     'fall': 'person_fall',
     'person_fall': 'person_fall',

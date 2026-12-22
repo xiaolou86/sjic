@@ -253,11 +253,12 @@ class DetectionSceneClassTest(unittest.TestCase):
         presets = {item['id']: item for item in catalog.OD_SCENE_PRESETS}
         expected = {
             'fire_detect': ['fire'],
-            'smoke_detect': ['smoking', 'smoke'],
+            'smoke_detect': ['smoking', 'smooking', 'smoke'],
             'person_fall': ['fall', 'person_fall'],
             'hat_detect': ['hat'],
             'nohat_detect': ['nohat'],
             'phone_detect': ['phone'],
+            'using_phone': ['using_phone'],
             'glasses_detect': ['glasses'],
             'watch_detect': ['watch'],
             'booknotes': ['booknotes'],

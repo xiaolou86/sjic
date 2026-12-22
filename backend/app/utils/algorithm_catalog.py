@@ -84,7 +84,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'using_phone',
-        'model_labels': ['phone'],
+        'model_labels': ['using_phone'],
         'type': 'presence',
         'name': '使用手机',
         'description': '检测到使用手机时告警',
@@ -312,7 +312,7 @@ OD_SCENE_PRESETS = [
     },
     {
         'id': 'smoke_detect',
-        'model_labels': ['smoking', 'smoke'],
+        'model_labels': ['smoking', 'smooking', 'smoke'],
         'type': 'presence',
         'name': '识别烟雾',
         'description': '出现烟雾即告警',
