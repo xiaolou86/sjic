@@ -10,7 +10,7 @@ ENGINES = {
     'object_detection': {
         'label': '目标检测',
         'needs_model': True,
-        'description': '识别手机、帽子、翻书、东张西望、传递纸条、眼镜、手表、火情、烟雾、人员倒地等',
+        'description': '识别手机、帽子、转头、翻书、传递纸条、眼镜、手表、火情、烟雾、人员倒地等',
     },
     'pose_behavior': {
         'label': '姿态行为检测',
@@ -254,8 +254,8 @@ OD_SCENE_PRESETS = [
         'id': 'turnhead',
         'model_labels': ['turnhead'],
         'type': 'presence',
-        'name': '识别东张西望',
-        'description': '检测到东张西望行为时告警',
+        'name': '转头',
+        'description': '检测到转头时告警',
         'defaults': {
             'alert_type': 'turnhead',
             'class_ids': [],
@@ -518,7 +518,7 @@ PRODUCT_ALGORITHMS = [
         'type': 'object_detection',
         'engine': 'object_detection',
         'name': '目标检测',
-        'description': '手机、帽子、翻书、东张西望、传递纸条、眼镜、手表、火情、烟雾、人员倒地等',
+        'description': '手机、帽子、转头、翻书、传递纸条、眼镜、手表、火情、烟雾、人员倒地等',
         'category': 'exam',
         'parameter_schema': _od_schema(),
     },

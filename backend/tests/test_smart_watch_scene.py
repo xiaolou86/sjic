@@ -44,7 +44,7 @@ class SmartWatchSceneTest(unittest.TestCase):
         presets = {item['id']: item for item in catalog.OD_SCENE_PRESETS}
         expected = {
             'booknotes': '识别翻书',
-            'turnhead': '识别东张西望',
+            'turnhead': '转头',
             'passnotes': '识别传递纸条',
         }
         for scene_id, name in expected.items():

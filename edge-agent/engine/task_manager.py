@@ -74,7 +74,6 @@ class TaskManager:
         logger.info(f"Initializing task {task_id} ({task_config.get('task_name')})")
         task_config.setdefault('paths', self.config.get('paths') or {})
         task_config.setdefault('architecture', self.config.get('architecture'))
-        task_config.setdefault('model_class_scene_map', self.config.get('model_class_scene_map') or {})
 
         # 1. 检查并下载模型（部分引擎无需模型）
         from algorithms import NO_MODEL_ENGINES
